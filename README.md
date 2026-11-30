@@ -24,7 +24,7 @@
 │   ├── server.py / index.html / demo_result.json
 │   ├── pypdf/                # 内置 PDF 解析库，无需 pip install
 │   └── README.md             # 代码级说明
-├── docs/                     # GitHub Pages 静态页（交互原型 + 定位图）
+├── docs/                     # GitHub Pages 静态页（index.html=真实界面静态演示版、prototype.html、positioning.html）
 ├── tests/                    # 测试报告与自检（report.md、self-check.md）
 ├── versions/                 # 版本快照（回滚用）
 ├── CHANGELOG.md              # 版本对照表与变更记录
@@ -74,5 +74,5 @@ cp versions/index_v0.6_1130.html 06-mvp/index.html
 ## 说明
 
 - 版本管理以 `versions/` 快照 + `CHANGELOG.md` 为准；git 仅作托管与发布。
-- GitHub Pages 发布的是**静态交互原型**（`docs/`），用于在线预览产品形态；真实分析功能需本地运行（与 PRD 的本地单机定位一致）。
+- GitHub Pages 发布的是**静态演示版**（`docs/`）：真实 v0.7 界面 + 内置 5 篇示例数据离线可用（演示模式 6 步全流程可点）；上传与真实分析需本地运行（与 PRD 的本地单机定位一致）。
 - 未提交：`node_modules/` 无（Python 项目）、`data/`、`uploads/`、`__pycache__/`、备份目录。
