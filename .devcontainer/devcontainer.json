@@ -1,0 +1,18 @@
+{
+  "name": "GapMinner MVP",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y poppler-utils && pip install -r requirements.txt",
+  "containerEnv": {
+    "HOST": "0.0.0.0",
+    "PORT": "8000",
+    "GAP_PUBLIC": "1"
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "GapMinner MVP",
+      "onAutoForward": "notify"
+    }
+  },
+  "postAttachCommand": "bash -c 'curl -sf http://127.0.0.1:8000/api/status >/dev/null || python server.py'"
+}
