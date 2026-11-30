@@ -42,7 +42,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 # 常量与路径
 # ---------------------------------------------------------------------------
 
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.5.0"
 MODEL_NAME = "deepseek-chat"
 API_BASE = "https://api.deepseek.com"
 CHAT_URL = API_BASE + "/chat/completions"
@@ -116,7 +116,7 @@ ERROR_CATALOG = [
      "message": "<文件名> 为扫描版，暂不支持 OCR", "recovery": "换用带文本层的版本，或人工核验",
      "data": "其他文件继续"},
     {"id": "E5", "name": "重复文件（哈希）", "trigger": "上传",
-     "message": "<文件名> 与已上传文件重复，已跳过（按文件 SHA-256 判定，且旧文件须仍在磁盘上）",
+     "message": "<文件名> 与本项目已上传文件重复，已跳过（按文件 SHA-256 判定，且旧文件须仍在磁盘上）",
      "recovery": "保留一份即可；如需替换请先移除旧文件。若旧文件已被清除，重新上传会自动覆盖失效索引",
      "data": "用户可选"},
     {"id": "E6", "name": "重复文献（DOI/标题）", "trigger": "解析",
@@ -950,10 +950,25 @@ def load_uploads():
     raw = load_json(UPLOADS_INDEX, {"files": {}})
     if not isinstance(raw, dict) or not isinstance(raw.get("files"), dict):
         raw = {"files": {}}
+    if raw.get("version") != 2:
+        # v1→v2 迁移：上传索引由整机全局去重改为按项目隔离。
+        # 只迁移一次（version 守卫）。若存在活动项目且该项目尚无任何文件，
+        # 则把全部无主记录归入活动项目；否则归 ""（隐藏，不参与 E5 与解析回退）。
+        pid = load_projects_index().get("active_id")
+        owner = ""
+        if pid and not any(isinstance(rec, dict) and rec.get("project_id") == pid
+                           for rec in raw["files"].values()):
+            owner = pid
+        for rec in raw["files"].values():
+            if isinstance(rec, dict) and not rec.get("project_id"):
+                rec["project_id"] = owner
+        raw["version"] = 2
+        atomic_write_json(UPLOADS_INDEX, raw)
     return raw
 
 
 def save_uploads(idx):
+    idx["version"] = 2
     atomic_write_json(UPLOADS_INDEX, idx)
 
 
@@ -1757,7 +1772,7 @@ def parse_upload_record(rec, cache):
     file_hash = rec.get("hash") or ""
     doc_id = "doc_" + file_hash[:10]
     cached = (cache.get("docs") or {}).get(doc_id)
-    if cached and cached.get("meta") and cached.get("pages"):
+    if cached and cached.get("meta"):
         meta = dict(cached["meta"])
         meta.update({
             "id": doc_id,
@@ -1807,14 +1822,23 @@ def parse_upload_record(rec, cache):
             status, err, code = "too_many_pages", "超过 200 页（%d 页），已跳过。" % n, "E2"
         else:
             status, err, code = "failed", msg, "E8"
-        return ({
+        meta = {
             "id": doc_id, "hash": file_hash, "file_name": name,
             "title": os.path.splitext(name)[0], "authors": "未查到", "year": None,
             "venue": "未查到", "doi": "", "language": "zh", "pages": 0, "size": size,
             "parse_status": status, "parse_error": err, "error_code": code,
             "abstract": "", "is_metadata_only": False, "usable_chars": 0, "low_pages": [],
             "stored_path": path,
-        }, [])
+        }
+        # 失败结果也写缓存：doc_id 按内容哈希，替换为不同版本文件即不同哈希，
+        # 不会被旧失败态卡住；加密/扫描版/超页数等结果对同一内容确定，
+        # 写缓存可避免每次重试都重复解析。
+        cache.setdefault("docs", {})[doc_id] = {
+            "meta": dict(meta),
+            "pages": [],
+            "updated_at": now_iso(),
+        }
+        return meta, []
 
 
 def parse_pages_map(cache_docs):
@@ -3954,7 +3978,26 @@ class AppHandler(BaseHTTPRequestHandler):
             if RUN_STATE.get("active") and RUN_STATE.get("project_id") == pid:
                 raise ApiError(409, "concurrent", "该项目正在分析中，无法删除。",
                                "请等待完成或取消当前分析。")
+        # 先读取上传索引以触发一次性迁移（迁移按当时仍存在的活动项目归属），
+        # 再删除项目；否则若这是升级后首次 load_uploads，active_id 已清空，
+        # 旧无主记录会归 ""（隐藏）而不被本次删除清理。
+        uploads = load_uploads()
         was_active = delete_project(pid)
+        # 项目删除后清理其上传记录；物理 PDF 仅当无其他项目的记录引用同一 path 时才删除。
+        ufiles = uploads.get("files") or {}
+        removed = [rec for rec in ufiles.values() if rec.get("project_id") == pid]
+        if removed:
+            uploads["files"] = {fid: rec for fid, rec in ufiles.items()
+                                if rec.get("project_id") != pid}
+            save_uploads(uploads)
+            for rec in removed:
+                path = rec.get("path")
+                if path and not any(r.get("path") == path
+                                    for r in uploads["files"].values()):
+                    try:
+                        os.remove(path)
+                    except OSError:
+                        pass
         idx = load_projects_index()
         self._send_json(200, {
             "ok": True,
@@ -4026,6 +4069,12 @@ class AppHandler(BaseHTTPRequestHandler):
         })
 
     def _api_upload(self, query):
+        pid = load_projects_index().get("active_id")
+        if not pid:
+            # 请求体未读取，置 close_connection 避免 HTTP/1.1 长连接残留数据错乱
+            # （与下方提前拒绝的 E2/E7 分支一致）。
+            self.close_connection = True
+            raise ApiError(400, "E20", "请先新建项目。", "请返回首页新建项目后再上传。")
         name = urllib.parse.unquote((query.get("name") or [""])[0])
         if not name:
             raise ApiError(400, "E1", "缺少文件名。", "请重新选择文件。")
@@ -4038,10 +4087,11 @@ class AppHandler(BaseHTTPRequestHandler):
                            "请压缩或拆分后重试。")
         idx = load_uploads()
         files = idx.get("files") or {}
-        if len(files) >= MAX_BATCH_DOCS:
+        own = [r for r in files.values() if r.get("project_id") == pid]
+        if len(own) >= MAX_BATCH_DOCS:
             self.close_connection = True
             raise ApiError(400, "E7", "单批最多 100 篇，请分批。", "请先解析并开始分析，或清除本地数据。")
-        total = sum(s_int(v.get("size"), 0) for v in files.values())
+        total = sum(s_int(v.get("size"), 0) for v in own)
         if total + length > MAX_BATCH_BYTES:
             self.close_connection = True
             raise ApiError(400, "E7", "本批文件总量超过 500MB。", "请分批上传。")
@@ -4085,6 +4135,8 @@ class AppHandler(BaseHTTPRequestHandler):
                 })
             file_hash = h.hexdigest()
             for fid, frec in files.items():
+                if frec.get("project_id") != pid:
+                    continue
                 if frec.get("hash") != file_hash:
                     continue
                 # 索引里可能残留「幽灵记录」：uploads/ 里的 PDF 已被移除或容器重启后
@@ -4096,7 +4148,7 @@ class AppHandler(BaseHTTPRequestHandler):
                     continue
                 return self._send_json(200, {
                     "ok": True, "skipped": True, "code": "E5",
-                    "message": "《%s》与已上传文件《%s》重复，已跳过。"
+                    "message": "《%s》与本项目已上传文件《%s》重复，已跳过。"
                                % (name, frec.get("name")),
                     "file": {"name": name, "size": size},
                 })
@@ -4106,6 +4158,10 @@ class AppHandler(BaseHTTPRequestHandler):
             os.replace(tmp_path, final_path)
             tmp_path = ""
             file_id = "file_" + file_hash[:12]
+            existing = files.get(file_id)
+            if existing and (existing.get("project_id") or "") != pid:
+                file_id = ("file_" + file_hash[:12] + "_" +
+                           re.sub(r"[^0-9a-zA-Z_-]", "_", pid)[-12:])
             rec = {
                 "id": file_id,
                 "name": name,
@@ -4113,6 +4169,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 "path": final_path,
                 "size": size,
                 "hash": file_hash,
+                "project_id": pid,
                 "uploaded_at": now_iso(),
             }
             files[file_id] = rec
@@ -4136,7 +4193,9 @@ class AppHandler(BaseHTTPRequestHandler):
         if rec:
             save_uploads(idx)
             path = rec.get("path")
-            if path and os.path.isfile(path):
+            remaining = idx.get("files") or {}
+            still_used = any(r.get("path") == path for r in remaining.values())
+            if path and not still_used and os.path.isfile(path):
                 try:
                     os.remove(path)
                 except OSError:
@@ -4149,7 +4208,9 @@ class AppHandler(BaseHTTPRequestHandler):
         idx = load_uploads()
         files = idx.get("files") or {}
         if not isinstance(file_ids, list) or not file_ids:
-            file_ids = list(files.keys())
+            pid = load_projects_index().get("active_id")
+            file_ids = [fid for fid, rec in files.items()
+                        if rec.get("project_id") == pid]
         if len(file_ids) > MAX_BATCH_DOCS:
             raise ApiError(400, "E7", "单批最多 100 篇，请分批。", "请减少文件数量。")
         cache = load_cache()

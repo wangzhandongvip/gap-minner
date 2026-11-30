@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GapMinner · v0.6</title>
+<title>GapMinner · v0.7</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5.4'%20fill='%231b1b1b'/%3E%3Cpath%20d='M17.29%207.57A6.9%206.9%200%201%200%2017.29%2016.43'%20fill='none'%20stroke='%23fff'%20stroke-width='3.4'%20stroke-linecap='round'/%3E%3Cpath%20d='M17.29%2016.43%2012.9%2014.9'%20fill='none'%20stroke='%23fff'%20stroke-width='3.4'%20stroke-linecap='round'/%3E%3Cpath%20d='M18.3%209.3Q18.3%2011.3%2018.98%2012Q18.3%2012.7%2018.3%2014.7Q18.3%2012.7%2017.62%2012Q18.3%2011.3%2018.3%209.3Z'%20fill='%233fa08a'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -350,7 +350,7 @@
       <div class="mark"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none"><path d="M17.29 7.57 A6.9 6.9 0 1 0 17.29 16.43" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><path d="M17.29 16.43 L12.9 14.9" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><path d="M18.3 9.3 Q18.3 11.3 18.98 12 Q18.3 12.7 18.3 14.7 Q18.3 12.7 17.62 12 Q18.3 11.3 18.3 9.3 Z" fill="#3fa08a"/></svg></div>
       <div>
         <h1>GapMinner</h1>
-        <p class="sub">v0.6</p>
+        <p class="sub">v0.7</p>
       </div>
     </div>
     <div class="top-actions">
@@ -366,7 +366,7 @@
     <main id="main">
       <div id="view"></div>
       <footer class="foot">
-        GapMinner v0.6 ｜ 结果由 AI 生成，须人工核验 ｜ 批内相对缺口，不代表全球研究空白
+        GapMinner v0.7 ｜ 结果由 AI 生成，须人工核验 ｜ 批内相对缺口，不代表全球研究空白
       </footer>
     </main>
   </div>
@@ -407,7 +407,7 @@ var ERROR_CATALOG = [
   {id:'E2',name:'超 50MB/超 200 页',msg:'<文件名> 超过大小/页数上限，已跳过',recovery:'压缩、拆分或换用页数更少的版本'},
   {id:'E3',name:'加密 PDF',msg:'<文件名> 已加密，无法解析',recovery:'解除密码保护后重新上传'},
   {id:'E4',name:'扫描版/无文本层',msg:'<文件名> 为扫描版，暂不支持 OCR',recovery:'换用带文本层的版本，或人工核验'},
-  {id:'E5',name:'重复文件（哈希）',msg:'<文件名> 与已上传文件重复，已跳过',recovery:'保留一份即可；如需替换请先移除旧文件'},
+  {id:'E5',name:'重复文件（哈希）',msg:'<文件名> 与本项目已上传文件重复，已跳过',recovery:'保留一份即可；如需替换请先移除旧文件'},
   {id:'E6',name:'重复文献（DOI/标题）',msg:'疑似重复：<标题>，请选择保留哪版',recovery:'在解析确认页取消勾选重复项'},
   {id:'E7',name:'超 100 篇/少于 10 篇',msg:'单批最多 100 篇，请分批；少于 10 篇时结果仅供参考',recovery:'减少/分批上传；<10 篇可继续但需确认'},
   {id:'E8',name:'0 篇有效/全批解析失败',msg:'没有可解析文献，请检查文件后重试',recovery:'返回导入步骤检查文件格式与文本层'},
@@ -2147,7 +2147,7 @@ function buildReportBody(scope){
   parts.push('<li>证据匹配状态为「未匹配」的条目须人工回溯原文核验。</li>');
   parts.push('<li>清除本地数据不等同于删除 DeepSeek 云端副本；云端留存/训练政策以 DeepSeek 官方为准。</li>');
   parts.push('</ul>');
-  parts.push('<p class="rpt-meta">报告由「GapMinner」v0.6 生成；全部结论须人工核验。</p>');
+  parts.push('<p class="rpt-meta">报告由「GapMinner」v0.7 生成；全部结论须人工核验。</p>');
   parts.push('</div>');
   return parts.join('');
 }
@@ -2170,7 +2170,7 @@ function buildReportHtml(scope){
 /* ================= 设置 / 帮助 / 清除 ================= */
 function openHelp(){
   openModal('软件说明',
-    '<p class="small"><b>本地 v0.6，依据 04-PRD v0.3 的 P0 T1–T15。</b>仅监听 127.0.0.1；真实模式调用 DeepSeek，演示模式使用内置 5 篇示例。</p>'+
+    '<p class="small"><b>本地 v0.7，依据 04-PRD v0.3 的 P0 T1–T15。</b>仅监听 127.0.0.1；真实模式调用 DeepSeek，演示模式使用内置 5 篇示例。</p>'+
     '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;padding:4px;border-bottom:1px solid var(--line)">范围</th><th style="text-align:left;padding:4px;border-bottom:1px solid var(--line)">内容</th></tr></thead><tbody>'+
     '<tr><td style="padding:4px;border-bottom:1px solid var(--line)">P0 已实现</td><td style="padding:4px;border-bottom:1px solid var(--line)">6 步向导、PDF 上传/校验/去重、pdftotext 解析、6 类缺口、选题、研究设计、工作台、分层证据、三格式导出、设置/隐私/预算、0 缺口路径、演示模式、快速路径</td></tr>'+
     '<tr><td style="padding:4px;border-bottom:1px solid var(--line)">P1 占位</td><td style="padding:4px;border-bottom:1px solid var(--line)">题录/DOI/检索式导入、缺口排序、选题评分、综述草稿、研究脉络图、排序/重生成/版本历史、研究设计评分</td></tr>'+
@@ -2288,7 +2288,7 @@ function confirmDeleteProject(pid){
   if(!p) return toast('项目不存在，请刷新列表','warn');
   openModal('删除项目？',
     '<p>将删除项目 <b>《'+esc(p.name||'未命名项目')+'》</b>（文献 '+Number(p.doc_count||0)+' 篇）。</p>'+
-    '<p class="small muted">文献与解析缓存仍保留，供其他项目复用。此操作不可撤销。</p>',
+    '<p class="small muted">该项目的 PDF 副本与分析结果将一并删除；此操作不可撤销。</p>',
     '<button class="btn" data-action="modal-close">取消</button>'+
     '<button class="btn danger" data-action="confirm-delete-project" data-id="'+esc(p.id)+'">删除</button>');
 }
