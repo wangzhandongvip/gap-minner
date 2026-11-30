@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03-定位图 · AI 研究缺口挖掘工具竞品定位</title>
+<style>
+  :root { color-scheme: light; }
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --page: #f9f9f9;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --border: rgba(11,11,11,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --page: #0b0b0b;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --border: rgba(255,255,255,0.10);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --border: rgba(255,255,255,0.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root {
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--text-primary);
+    padding: 28px 20px 40px;
+  }
+  .viz-head {
+    max-width: 1100px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h1 { font-size: 22px; line-height: 1.3; margin: 0 0 6px; font-weight: 650; }
+  .sub, .note { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+  .note { margin-top: 4px; font-size: 12px; }
+  #themeToggle {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  #themeToggle:hover { border-color: var(--text-secondary); }
+  .legend {
+    max-width: 1100px;
+    margin: 0 auto 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+  }
+  .key { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 10px; height: 10px; display: inline-block; }
+  .dot.mature { background: var(--series-1); border-radius: 50%; }
+  .dot.open { background: var(--series-2); border-radius: 2px; }
+  .dot.us {
+    background: var(--series-3);
+    transform: rotate(45deg);
+    border-radius: 1px;
+  }
+  .chart-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  #chart { display: block; width: 100%; height: auto; }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1; }
+  .tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .axis-label { fill: var(--text-secondary); font-size: 12px; }
+  .point { stroke: var(--surface-1); stroke-width: 2; }
+  .us-halo { fill: none; stroke: var(--series-3); stroke-width: 2; opacity: .35; }
+  .hit { fill: transparent; cursor: pointer; outline: none; }
+  .hit:focus-visible { stroke: var(--text-primary); stroke-width: 2; }
+  .label {
+    fill: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--surface-1);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .label.us { font-weight: 700; }
+  .tooltip {
+    position: fixed;
+    z-index: 20;
+    max-width: 290px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--text-primary);
+    color: var(--surface-1);
+    box-shadow: 0 6px 24px rgba(0,0,0,.18);
+    font-size: 12px;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+  .tooltip strong { display: block; font-size: 13px; margin-bottom: 3px; }
+  .tooltip .meta { opacity: .78; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .table-wrap {
+    max-width: 1100px;
+    margin: 14px auto 0;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .table-wrap summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 550;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 550; white-space: nowrap; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tag .sw { width: 8px; height: 8px; display: inline-block; }
+  .tag.mature .sw { background: var(--series-1); border-radius: 50%; }
+  .tag.open .sw { background: var(--series-2); border-radius: 2px; }
+  .tag.us .sw { background: var(--series-3); transform: rotate(45deg); border-radius: 1px; }
+  .quad-note {
+    max-width: 1100px;
+    margin: 10px auto 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .quad-note strong { color: var(--text-primary); font-weight: 550; }
+  .foot {
+    max-width: 1100px;
+    margin: 14px auto 0;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="viz-head">
+    <div>
+      <h1>AI 研究缺口挖掘工具 · 竞品定位图</h1>
+      <p class="sub">横轴：输入控制权（左 = 用户自带文献集，右 = 工具全网检索）｜纵轴：输出深度（下 = 发现/摘要，上 = 缺口 → 选题 → 研究设计）</p>
+      <p class="note">坐标为 PM 主观判断，供核对；悬停或键盘聚焦查看说明，完整数据见下方数据表。</p>
+    </div>
+    <button id="themeToggle" type="button" aria-label="切换明暗主题">切换明暗</button>
+  </header>
+
+  <div class="legend" aria-label="图例">
+    <span class="key"><span class="dot mature" aria-hidden="true"></span>成熟产品</span>
+    <span class="key"><span class="dot open" aria-hidden="true"></span>开源 / 研究原型</span>
+    <span class="key"><span class="dot us" aria-hidden="true"></span>我们（向导 + 轻工作台）</span>
+  </div>
+
+  <div class="chart-wrap">
+    <svg id="chart" viewBox="0 0 920 640" role="img" aria-label="竞品定位散点图：横轴为输入控制权，纵轴为输出深度；共 29 个点位"></svg>
+    <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <p class="quad-note"><strong>四象限：</strong>左上 = 用户文献 × 深层产出（我们的位置）｜右上 = 全网检索 × 深层产出（拥挤）｜左下 = 用户文献 × 发现/摘要｜右下 = 全网检索 × 发现/摘要</p>
+
+  <details class="table-wrap">
+    <summary>数据表（29 个点位，点击展开）</summary>
+    <table>
+      <thead>
+        <tr><th>名称</th><th>类型</th><th>输入控制权</th><th>输出深度</th><th>一句话</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </details>
+
+  <p class="foot">版本 v0.2 ｜ 2026-11-29 ｜ 来源：各竞品公开页面与检索摘要；定位为 PM 判断，已经用户核对（2026-11-29）。完整来源见 <code>03-竞品分析报告.md</code>。</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const DATA = [
+    { name: "Elicit", cat: "mature", x: 90, y: 80, note: "系统综述 + Research Agent；缺口/综述强，无选题/研究设计" },
+    { name: "Consensus", cat: "mature", x: 92, y: 78, note: "Research Gaps Matrix + Deep Review；面向问答" },
+    { name: "SciSpace", cat: "mature", x: 85, y: 82, note: "Deep Review 缺口 + 综述；无选题/设计" },
+    { name: "Undermind", cat: "mature", x: 95, y: 84, note: "缺口 / 新颖性评估；无结构化选题" },
+    { name: "Scopus AI", cat: "mature", x: 96, y: 80, note: "Emerging Themes + 假设；无研究设计" },
+    { name: "WOS RA", cat: "mature", x: 94, y: 78, note: "Literature Review 2.0；检索导向" },
+    { name: "Iris.ai", cat: "mature", x: 80, y: 78, note: "语义地图 / 空白簇；工作台学习曲线陡" },
+    { name: "LabForge", cat: "mature", x: 88, y: 92, note: "选题 → 新颖性 → 实验设计 → 论文；产品较新" },
+    { name: "Litmaps", cat: "mature", x: 55, y: 35, note: "引用图 + Similar Text 找断层；无结论" },
+    { name: "Connected Papers", cat: "mature", x: 60, y: 25, note: "相似论文图；无结论" },
+    { name: "ResearchRabbit", cat: "mature", x: 58, y: 28, note: "引用网络推荐；无结论" },
+    { name: "Scite", cat: "mature", x: 70, y: 45, note: "支持/反驳/提及引用分类；无选题" },
+    { name: "NotebookLM", cat: "mature", x: 10, y: 45, note: "上传资料问答/综述；无学术缺口链路" },
+    { name: "AMiner", cat: "mature", x: 88, y: 75, note: "中文搜读写 + 选题；缺口非独立链路" },
+    { name: "秘塔 AI 搜索", cat: "mature", x: 65, y: 50, note: "搜索 + 知识库；缺口非专长" },
+    { name: "知网研学 AI", cat: "mature", x: 75, y: 70, note: "AI 矩阵 + 综述框架；缺口停在文本" },
+    { name: "gpt-researcher", cat: "open", x: 98, y: 55, note: "通用深研 agent；学术缺口需自写流程" },
+    { name: "paper-qa", cat: "open", x: 15, y: 50, note: "句段级证据 RAG；问答而非选题" },
+    { name: "STORM", cat: "open", x: 70, y: 40, note: "多视角提问 + 长文；不产缺口/选题" },
+    { name: "ChatPaper", cat: "open", x: 30, y: 30, note: "arXiv 批量总结；无跨文献缺口" },
+    { name: "gap-finder", cat: "open", x: 10, y: 55, note: "可答性检测缺口问题；无选题" },
+    { name: "research-gap-finder", cat: "open", x: 12, y: 70, note: "四类缺口 + 假设 + 评分；无 UI" },
+    { name: "JFinder", cat: "open", x: 80, y: 65, note: "检索 + 下载 + 缺口分析；无 GUI" },
+    { name: "IRIS", cat: "open", x: 50, y: 75, note: "MCTS 假设搜索；研究原型" },
+    { name: "Thesis-Proposal-Agent", cat: "open", x: 60, y: 85, note: "中文选题工作台：缺口矩阵 → 开题" },
+    { name: "generate-adademic-report", cat: "open", x: 25, y: 90, note: "开题 + 实验设计生成；无证据链" },
+    { name: "ResearchScope", cat: "open", x: 85, y: 60, note: "CS 三层缺口；无选题/设计" },
+    { name: "HARPA", cat: "open", x: 45, y: 88, note: "可测试性评分研究提案；研究原型" },
+    { name: "我们（向导 + 轻工作台）", cat: "us", x: 25, y: 95, note: "用户自带文献集 × 缺口→选题→研究设计；6 步向导 + 轻工作台" }
+  ];
+
+  const CAT_LABEL = { mature: "成熟产品", open: "开源 / 研究原型", us: "我们" };
+
+  const LABELS = {
+    "我们（向导 + 轻工作台）": { dx: 12, dy: 18, anchor: "start", us: true },
+    "Elicit": { dx: 0, dy: -22, anchor: "middle" },
+    "LabForge": { dx: 0, dy: -20, anchor: "middle" },
+    "NotebookLM": { dx: 12, dy: 4, anchor: "start" },
+    "paper-qa": { dx: 12, dy: 4, anchor: "start" },
+    "Thesis-Proposal-Agent": { dx: 12, dy: -8, anchor: "start" },
+    "HARPA": { dx: 12, dy: 4, anchor: "start" }
+  };
+
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("chart");
+  const tooltip = document.getElementById("tooltip");
+  const L = 70, R = 890, T = 50, B = 570;
+  const sx = (x) => L + (x / 100) * (R - L);
+  const sy = (y) => B - (y / 100) * (B - T);
+
+  function el(tag, attrs) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const k in attrs) node.setAttribute(k, attrs[k]);
+    }
+    return node;
+  }
+
+  function textEl(x, y, str, cls, extra) {
+    const node = el("text", Object.assign({ x: x, y: y, "class": cls }, extra || {}));
+    node.textContent = str;
+    return node;
+  }
+
+  // Gridlines
+  for (let t = 20; t <= 80; t += 20) {
+    svg.appendChild(el("line", { x1: sx(t), y1: T, x2: sx(t), y2: B, "class": "grid" }));
+    svg.appendChild(el("line", { x1: L, y1: sy(t), x2: R, y2: sy(t), "class": "grid" }));
+  }
+
+  // Axes
+  svg.appendChild(el("line", { x1: L, y1: T, x2: L, y2: B, "class": "axis" }));
+  svg.appendChild(el("line", { x1: L, y1: B, x2: R, y2: B, "class": "axis" }));
+
+  // Ticks
+  for (let t = 0; t <= 100; t += 20) {
+    svg.appendChild(textEl(L - 10, sy(t) + 4, String(t), "tick", { "text-anchor": "end" }));
+    svg.appendChild(textEl(sx(t), B + 20, String(t), "tick", { "text-anchor": "middle" }));
+  }
+
+  // Axis titles
+  svg.appendChild(textEl((L + R) / 2, B + 50, "输入控制权 →", "axis-label", { "text-anchor": "middle" }));
+  const yTitle = textEl(0, 0, "输出深度 →", "axis-label", { "text-anchor": "middle" });
+  yTitle.setAttribute("transform", "translate(" + (L - 48) + "," + ((T + B) / 2) + ") rotate(-90)");
+  svg.appendChild(yTitle);
+
+  function shapeFor(d, cx, cy) {
+    if (d.cat === "mature") {
+      return el("circle", { cx: cx, cy: cy, r: 6, "class": "point", fill: "var(--series-1)" });
+    }
+    if (d.cat === "open") {
+      return el("rect", { x: cx - 6, y: cy - 6, width: 12, height: 12, rx: 2, "class": "point", fill: "var(--series-2)" });
+    }
+    const pts = [
+      [cx, cy - 9], [cx + 9, cy], [cx, cy + 9], [cx - 9, cy]
+    ].map((p) => p[0] + "," + p[1]).join(" ");
+    return el("polygon", { points: pts, "class": "point", fill: "var(--series-3)" });
+  }
+
+  function showTip(d, evt, g) {
+    tooltip.textContent = "";
+    const strong = document.createElement("strong");
+    strong.textContent = d.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = CAT_LABEL[d.cat] + " · 输入控制权 " + d.x + " · 输出深度 " + d.y;
+    const note = document.createElement("div");
+    note.textContent = d.note;
+    tooltip.appendChild(strong);
+    tooltip.appendChild(meta);
+    tooltip.appendChild(note);
+
+    let clientX, clientY;
+    if (evt && evt.type === "focus") {
+      const r = g.getBoundingClientRect();
+      clientX = r.left + r.width / 2;
+      clientY = r.top;
+    } else {
+      clientX = evt.clientX;
+      clientY = evt.clientY;
+    }
+    const pad = 14;
+    let left = clientX + pad;
+    let top = clientY + pad;
+    const tw = 290, th = 96;
+    if (left + tw > window.innerWidth - 8) left = clientX - tw - pad;
+    if (top + th > window.innerHeight - 8) top = clientY - th - pad;
+    tooltip.style.left = Math.max(8, left) + "px";
+    tooltip.style.top = Math.max(8, top) + "px";
+    tooltip.hidden = false;
+  }
+
+  function hideTip() { tooltip.hidden = true; }
+
+  for (const d of DATA) {
+    const cx = sx(d.x), cy = sy(d.y);
+    const g = el("g", {
+      tabindex: "0",
+      role: "button",
+      "aria-label": d.name + "，" + CAT_LABEL[d.cat] + "，输入控制权 " + d.x + "，输出深度 " + d.y + "。" + d.note
+    });
+
+    if (d.cat === "us") {
+      g.appendChild(el("circle", { cx: cx, cy: cy, r: 15, "class": "us-halo" }));
+    }
+    g.appendChild(el("circle", { cx: cx, cy: cy, r: 16, "class": "hit" }));
+    g.appendChild(shapeFor(d, cx, cy));
+
+    const lp = LABELS[d.name];
+    if (lp) {
+      const t = textEl(cx + lp.dx, cy + lp.dy, d.name, lp.us ? "label us" : "label", {
+        "text-anchor": lp.anchor
+      });
+      g.appendChild(t);
+    }
+
+    g.addEventListener("pointerenter", (e) => showTip(d, e, g));
+    g.addEventListener("pointermove", (e) => showTip(d, e, g));
+    g.addEventListener("pointerleave", hideTip);
+    g.addEventListener("focus", (e) => showTip(d, e, g));
+    g.addEventListener("blur", hideTip);
+
+    svg.appendChild(g);
+  }
+
+  // Table view
+  const tbody = document.getElementById("tbody");
+  for (const d of DATA) {
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td");
+    tdName.textContent = d.name;
+    const tdCat = document.createElement("td");
+    const tag = document.createElement("span");
+    tag.className = "tag " + d.cat;
+    const sw = document.createElement("span");
+    sw.className = "sw";
+    sw.setAttribute("aria-hidden", "true");
+    tag.appendChild(sw);
+    tag.appendChild(document.createTextNode(CAT_LABEL[d.cat]));
+    tdCat.appendChild(tag);
+    const tdX = document.createElement("td");
+    tdX.className = "num";
+    tdX.textContent = String(d.x);
+    const tdY = document.createElement("td");
+    tdY.className = "num";
+    tdY.textContent = String(d.y);
+    const tdNote = document.createElement("td");
+    tdNote.textContent = d.note;
+    tr.appendChild(tdName);
+    tr.appendChild(tdCat);
+    tr.appendChild(tdX);
+    tr.appendChild(tdY);
+    tr.appendChild(tdNote);
+    tbody.appendChild(tr);
+  }
+
+  // Theme toggle
+  const btn = document.getElementById("themeToggle");
+  btn.addEventListener("click", function () {
+    const root = document.documentElement;
+    const currentDark = root.dataset.theme === "dark" ||
+      (!root.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    root.dataset.theme = currentDark ? "light" : "dark";
+  });
+})();
+</script>
+</body>
+</html>

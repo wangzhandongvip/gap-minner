@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 研究缺口挖掘助手 · 交互原型 v0.1</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f5f4ef;
+    --surface:#ffffff;
+    --surface-2:#faf9f5;
+    --ink:#1b1b1b;
+    --muted:#67645c;
+    --line:#e3e0d7;
+    --line-strong:#cfcabf;
+    --accent:#1f5fa8;
+    --accent-soft:#e8f0fa;
+    --accent-2:#2f7d6d;
+    --accent-2-soft:#e6f2ee;
+    --warn:#a96400;
+    --warn-soft:#fdf3e2;
+    --danger:#a83a3a;
+    --danger-soft:#fbecec;
+    --ok:#2f7d4f;
+    --ok-soft:#e9f4ec;
+    --p1:#8a5a1f;
+    --p1-soft:#fbf1e3;
+    --shadow:0 1px 2px rgba(27,27,27,.04), 0 8px 24px rgba(27,27,27,.04);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    line-height:1.55;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.5}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  .app{max-width:1180px;margin:0 auto;padding:0 22px 52px}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:18px 0 12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .mark{
+    width:34px;height:34px;border-radius:9px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-family:Georgia,"Songti SC",serif;font-size:17px;
+    flex:0 0 auto;
+  }
+  .brand h1{
+    font-size:17px;margin:0;font-weight:650;letter-spacing:.01em;white-space:nowrap;
+  }
+  .brand .sub{font-size:11.5px;color:var(--muted);margin:1px 0 0}
+  .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .proto-banner{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:9px 12px;color:var(--muted);font-size:12.5px;margin-bottom:14px;
+  }
+  .proto-banner b{color:var(--ink);font-weight:600}
+  .steps{
+    display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px;
+    scrollbar-width:thin;
+  }
+  .step-pill{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:6px 11px;color:var(--muted);font-size:12.5px;
+  }
+  .step-pill .num{
+    width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--line);font-size:11px;
+    font-variant-numeric:tabular-nums;
+  }
+  .step-pill.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .step-pill.on .num{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .step-pill.done{color:var(--ok);border-color:#c9e0d0;background:var(--ok-soft)}
+  .step-pill.done .num{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .step-pill.locked{opacity:.58}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .card + .card{margin-top:14px}
+  .eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h2{font-size:22px;line-height:1.25;margin:4px 0 6px;font-weight:650}
+  h3{font-size:15px;margin:0 0 8px;font-weight:650}
+  h4{font-size:13.5px;margin:0 0 6px;font-weight:650}
+  p{margin:0 0 8px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .tiny{font-size:11.5px}
+  .serif{font-family:Georgia,"Songti SC","STSong",serif}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row.between{justify-content:space-between}
+  .row.top{align-items:flex-start}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .divider{height:1px;background:var(--line);margin:16px 0}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:38px;padding:8px 14px;border-radius:8px;border:1px solid var(--line-strong);
+    background:var(--surface);color:var(--ink);font-size:13px;line-height:1.2;
+    transition:background .15s,border-color .15s;
+  }
+  .btn:hover:not(:disabled){background:var(--surface-2);border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover:not(:disabled){background:#174a84;border-color:#174a84}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
+  .btn.danger{color:var(--danger);border-color:#e3b6b6;background:var(--danger-soft)}
+  .btn.sm{min-height:30px;padding:5px 10px;font-size:12px;border-radius:7px}
+  .btn.block{width:100%}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--muted);
+    font-size:11px;line-height:1.5;white-space:nowrap;
+  }
+  .badge.accent{color:var(--accent);border-color:#b8d0ea;background:var(--accent-soft)}
+  .badge.ok{color:var(--ok);border-color:#c4dfcc;background:var(--ok-soft)}
+  .badge.warn{color:var(--warn);border-color:#ecd0a6;background:var(--warn-soft)}
+  .badge.danger{color:var(--danger);border-color:#e6c0c0;background:var(--danger-soft)}
+  .badge.p1{color:var(--p1);border-color:#e5cba5;background:var(--p1-soft)}
+  .badge.plain{background:transparent}
+  .hero{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:34px 36px 30px;box-shadow:var(--shadow);
+  }
+  .hero h1{
+    font-family:Georgia,"Songti SC","STSong",serif;
+    font-size:36px;line-height:1.25;margin:8px 0 10px;font-weight:600;letter-spacing:.01em;
+    max-width:820px;
+  }
+  .hero .lead{font-size:15px;color:var(--muted);max-width:720px;margin-bottom:20px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .feature{padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+  .feature .num{
+    font-family:Georgia,serif;font-size:22px;color:var(--accent);margin-bottom:6px;
+  }
+  .feature h3{font-size:14px}
+  .feature p{font-size:12.5px;color:var(--muted);margin:0}
+  .notice{
+    margin-top:14px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:10px;
+    color:var(--muted);font-size:12.5px;background:rgba(255,255,255,.55);
+  }
+  .step-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+  .step-head .meta{font-size:12px;color:var(--muted);text-align:right;min-width:160px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
+  .tab{
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:7px 12px;font-size:12.5px;color:var(--muted);
+  }
+  .tab.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .tab .p1-badge{margin-left:4px}
+  .dropzone{
+    border:1.5px dashed var(--line-strong);border-radius:12px;padding:22px;
+    background:var(--surface-2);text-align:center;transition:border-color .15s,background .15s;
+  }
+  .dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+  .dropzone .big{font-size:14px;font-weight:600;margin-bottom:4px}
+  .file-list{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .file-item{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;
+    padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface);
+    font-size:12.5px;
+  }
+  .file-item:last-child{border-bottom:0}
+  .file-item .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-item .size{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .file-item.skipped{background:var(--warn-soft)}
+  .empty{
+    border:1px dashed var(--line-strong);border-radius:10px;padding:18px;
+    color:var(--muted);font-size:12.5px;text-align:center;background:var(--surface-2);
+  }
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2)}
+  .stat .k{font-size:11.5px;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+  .doc-row{
+    display:grid;grid-template-columns:24px minmax(0,1.7fr) 80px 90px 1fr;
+    gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);
+    font-size:12.5px;
+  }
+  .doc-row:last-child{border-bottom:0}
+  .doc-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc-row .st{font-size:11.5px}
+  .check{width:15px;height:15px;accent-color:var(--accent);margin:0}
+  .banner{
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font-size:12.5px;margin:10px 0;background:var(--surface-2);
+  }
+  .banner.warn{border-color:#ecd0a6;background:var(--warn-soft)}
+  .banner.danger{border-color:#e6c0c0;background:var(--danger-soft)}
+  .banner.ok{border-color:#c4dfcc;background:var(--ok-soft)}
+  .chart{
+    border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);
+  }
+  .chart-row{
+    display:grid;grid-template-columns:110px minmax(0,1fr) 30px;gap:10px;align-items:center;
+    width:100%;border:0;background:transparent;padding:5px 0;text-align:left;
+  }
+  .chart-row:hover{background:var(--surface-2)}
+  .chart-row.on{background:var(--accent-soft);border-radius:6px}
+  .chart-label{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chart-track{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+  .chart-bar{display:block;height:10px;background:#257de0;border-radius:0 4px 4px 0}
+  .chart-value{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .chart-note{font-size:11.5px;color:var(--muted);margin-top:8px}
+  .gap-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .gap-card{
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;
+    padding:12px 14px;background:var(--surface);
+  }
+  .gap-card.low{border-left-color:var(--danger)}
+  .gap-card.excluded{opacity:.55}
+  .gap-card .title{font-weight:650;font-size:13.5px;margin:0 0 5px}
+  .gap-card .concl{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  .gap-card .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .topic-card{
+    border:1px solid var(--line);border-left:3px solid var(--accent-2);border-radius:10px;
+    padding:12px 14px;background:var(--surface);
+  }
+  .topic-card .dir{font-size:13px;font-weight:650}
+  .topic-card .paper{font-size:13px;margin:2px 0 6px}
+  .topic-card .why{font-size:12px;color:var(--muted)}
+  .design-card{
+    border:1px solid var(--line);border-left:3px solid var(--p1);border-radius:10px;
+    padding:12px 14px;background:var(--surface);
+  }
+  .kv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 10px;font-size:12.5px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0}
+  .evidence{
+    border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--surface-2);
+    font-size:12.5px;margin:6px 0;
+  }
+  .evidence q{color:var(--muted);font-style:normal}
+  .workbench{display:grid;grid-template-columns:250px minmax(0,1fr) 280px;gap:14px;align-items:start}
+  .tree{
+    border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;
+  }
+  .tree-head{padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  .tree-body{max-height:560px;overflow:auto;padding:6px}
+  .tree-item{
+    display:block;width:100%;text-align:left;border:0;background:transparent;
+    border-radius:7px;padding:7px 8px;font-size:12px;color:var(--ink);
+  }
+  .tree-item:hover{background:var(--surface-2)}
+  .tree-item.on{background:var(--accent-soft);color:var(--accent)}
+  .tree-item .sub{display:block;color:var(--muted);font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tree-child{padding-left:16px}
+  .tree-item.dim{opacity:.5}
+  .detail{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px;min-height:280px}
+  .detail .paper-title{font-family:Georgia,"Songti SC",serif;font-size:19px;line-height:1.35;margin:2px 0 8px}
+  .side{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px}
+  .side h4{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .side .btn{width:100%;margin-bottom:6px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .select{
+    min-height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);
+    padding:6px 10px;font-size:12.5px;
+  }
+  .input{
+    min-height:38px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);
+    padding:8px 10px;font-size:13px;width:100%;
+  }
+  .step-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:120;
+    max-width:min(520px,calc(100vw - 32px));
+  }
+  .toast.show{opacity:.96;transform:translateX(-50%) translateY(0)}
+  .toast.warn{background:#6b4300}
+  .toast.error{background:#7d2626}
+  .toast.ok{background:#1f5a36}
+  .modal{
+    position:fixed;inset:0;background:rgba(20,20,18,.45);z-index:100;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal.hidden{display:none}
+  .modal-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    width:min(680px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);
+  }
+  .modal-card.wide{width:min(920px,100%)}
+  .modal-head{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:16px 18px 10px;border-bottom:1px solid var(--line);
+  }
+  .modal-head h3{margin:0;font-size:16px}
+  .modal-body{padding:16px 18px}
+  .modal-actions{
+    display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    padding:12px 18px 16px;border-top:1px solid var(--line);
+  }
+  .progress-track{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}
+  .progress-bar{height:100%;background:var(--accent);width:0;transition:width .25s}
+  .stage-list{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+  .stage-list .on{color:var(--accent);font-weight:600}
+  .stage-list .done{color:var(--ok)}
+  .empty-big{padding:34px 18px;text-align:center}
+  .empty-big .icon{
+    width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);
+    display:grid;place-items:center;margin:0 auto 10px;color:var(--muted);font-size:20px;
+  }
+  .foot{color:var(--muted);font-size:11.5px;text-align:center;padding:26px 0 0}
+  .p1-panel{border:1px solid #e5cba5;background:var(--p1-soft);border-radius:10px;padding:16px}
+  .p1-panel h3{color:var(--p1)}
+  .print-report{display:none}
+  .print-report pre{white-space:pre-wrap;font-family:Georgia,"Songti SC",serif;font-size:12.5pt;line-height:1.6}
+  @media (max-width:980px){
+    .home-grid,.grid-3{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+    .workbench{grid-template-columns:1fr}
+    .summary-grid{grid-template-columns:repeat(2,1fr)}
+    .hero{padding:26px 22px}
+    .hero h1{font-size:29px}
+    .doc-row{grid-template-columns:24px minmax(0,1fr) 70px;grid-auto-rows:auto}
+    .doc-row .st,.doc-row .tag{grid-column:2 / -1}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.proto-banner,.steps,#view,.foot,.toast,.modal,#fileInput,.app{display:none !important}
+    #printReport{display:block !important;padding:0}
+  }
+</style>
+</head>
+<body>
+<div style="background:#fff7e6;border-bottom:1px solid #f0d9a8;color:#7a5b1a;padding:8px 16px;font-size:13px;text-align:center">交互原型演示页（GitHub Pages）——仅展示交互流程；真实分析请按仓库 README 本地运行。<a href="定位图.html" style="color:#1f5fa8;margin-left:8px">→ 产品定位图</a></div>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">缺</div>
+      <div>
+        <h1>AI 研究缺口挖掘助手</h1>
+        <p class="sub">交互原型 v0.1 · 依据 04-PRD v0.3</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge" id="saveBadge">本地未保存</span>
+      <button class="btn sm" data-action="open-help">原型说明</button>
+      <button class="btn sm" data-action="open-settings">设置</button>
+    </div>
+  </header>
+  <div class="proto-banner">
+    <b>这是交互原型，不是成品。</b> 流程与文案按 04-PRD v0.3 制作；分析结果、证据、成本均为模拟数据；选择自备文件仅显示名称/大小，<b>不读取正文</b>。导出 Markdown 为真实下载，Word/PDF 为原型模拟。
+  </div>
+  <nav class="steps" id="steps" aria-label="分析步骤"></nav>
+  <main id="view"></main>
+  <footer class="foot">
+    05-原型 v0.1 ｜ 2026-11-29 ｜ 配套 <code>05-试用脚本.md</code> ｜ P0 主流程可体验，P1 功能以「P1 规划中」呈现
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+<div id="printReport" class="print-report"></div>
+<input type="file" id="fileInput" multiple hidden>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 数据 ================= */
+  const TYPES = [
+    { id:'mechanism', name:'问题/机制未明', short:'机制未明' },
+    { id:'method', name:'方法与测量局限', short:'方法与测量' },
+    { id:'context', name:'情境/样本未覆盖', short:'情境/样本' },
+    { id:'conflict', name:'结论分歧', short:'结论分歧' },
+    { id:'theory', name:'理论/概念空白', short:'理论/概念' },
+    { id:'practice', name:'实践/政策空白', short:'实践/政策' }
+  ];
+  const TYPE_NAME = Object.fromEntries(TYPES.map(t => [t.id, t.name]));
+  const TYPE_SHORT = Object.fromEntries(TYPES.map(t => [t.id, t.short]));
+
+  const SAMPLE_DOCS = [
+    { id:'s1', name:'N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf', size:1.8*1024*1024, status:'parsed' },
+    { id:'s2', name:'N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf', size:2.0*1024*1024, status:'parsed' },
+    { id:'s3', name:'A2_李晓宇叶初升_人工智能的新测度方法及其应用.pdf', size:2.7*1024*1024, status:'parsed' },
+    { id:'s4', name:'N06_积极应对人工智能的就业冲击_2025.pdf', size:0.9*1024*1024, status:'low' },
+    { id:'s5', name:'A9_蔡昉_引领人工智能创造更多更高质量就业.pdf', size:1.9*1024*1024, status:'parsed' }
+  ];
+
+  const MOCK_GAPS = [
+    { id:'g1', type:'mechanism', title:'生成式 AI 影响就业满意度的作用机制未被直接检验', conclusion:'N17、N06 观察到暴露率与满意度相关，但未检验「任务替代焦虑 → 职业调整成本 → 满意度」的传导链。', confidence:'中', strength:'中', sources:2, recommended:true, evidence:[
+      { doc:'N17_大语言模型冲击与高等教育远期暴露率_2026.pdf', page:'第 18 页', quote:'……暴露率与就业满意度呈显著负相关，但其传导机制有待进一步检验……', stance:'争议', match:'已定位' },
+      { doc:'N06_积极应对人工智能的就业冲击_2025.pdf', page:'第 9 页', quote:'……现有研究多关注总量效应，对个体职业调整成本的讨论不足……', stance:'支持', match:'已定位' }
+    ]},
+    { id:'g2', type:'method', title:'AI 渗透度测度口径不一致，结论不可比', conclusion:'专利法、职业暴露法、词频法测出的 AI 渗透度差异大，A2、N05 的结论难以横向比较。', confidence:'高', strength:'高', sources:3, recommended:true, evidence:[
+      { doc:'A2_李晓宇叶初升_人工智能的新测度方法及其应用.pdf', page:'第 6 页', quote:'……不同测度方法下 AI 渗透指标相关性仅 0.4 左右……', stance:'支持', match:'已定位' },
+      { doc:'N05_人工智能企业市场势力与劳动收入份额_2025.pdf', page:'第 9 页', quote:'……测度口径差异可能部分解释既有结论分歧……', stance:'支持', match:'已定位' }
+    ]},
+    { id:'g3', type:'context', title:'服务业、县域与新兴岗位样本缺失', conclusion:'多数证据来自制造业与城市样本（N02、N24），服务业岗位与县域劳动力市场缺乏对应检验。', confidence:'中', strength:'中', sources:2, recommended:true, evidence:[
+      { doc:'N02_人工智能发展对中国制造业就业的影响_2023.pdf', page:'第 21 页', quote:'……本文结论限于制造业企业样本……', stance:'支持', match:'已定位' }
+    ]},
+    { id:'g4', type:'conflict', title:'工业机器人对就业总量：替代论 vs 创造论', conclusion:'N20 报告显著替代，W07 强调错配与「错误的 AI」也可能压缩创造空间，总量结论相左且缺少调和性研究。', confidence:'高', strength:'高', sources:3, recommended:true, evidence:[
+      { doc:'N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf', page:'第 12 页', quote:'……机器人应用显著降低行业内就业总量……', stance:'支持', match:'已定位' },
+      { doc:'W07_Acemoglu_Restrepo_The Wrong Kind of AI_2019.pdf', page:'第 3 页', quote:'……automation can reduce employment when combined with inadequate new task creation……', stance:'争议', match:'已定位' }
+    ]},
+    { id:'g5', type:'theory', title:'任务创造与技能溢价缺少整合框架', conclusion:'N25、B4 分别讨论任务与经验价值，但「任务重组 → 技能需求 → 溢价」缺少统一的概念框架与可检验命题。', confidence:'低', strength:'低', sources:1, recommended:false, evidence:[
+      { doc:'N25_人工智能发展、干中学效应与技能溢价_2024.pdf', page:'第 15 页', quote:'……任务类型构成变化或是工资溢价的重要渠道，本文未直接检验……', stance:'空白', match:'未匹配' }
+    ]},
+    { id:'g6', type:'practice', title:'「AI 创造高质量就业」的政策路径缺少评估', conclusion:'A9 提出政策方向，但尚无文献系统评估技能培训、失业保险等干预的实际效果。', confidence:'中', strength:'中', sources:2, recommended:true, evidence:[
+      { doc:'A9_蔡昉_引领人工智能创造更多更高质量就业.pdf', page:'第 2 页', quote:'……需要主动的政策设计……', stance:'空白', match:'已定位' },
+      { doc:'N06_积极应对人工智能的就业冲击_2025.pdf', page:'第 11 页', quote:'……政策效果评估仍是薄弱环节……', stance:'支持', match:'已定位' }
+    ]},
+    { id:'g7', type:'mechanism', title:'技能溢价与技术-任务匹配的中介证据不足', conclusion:'N32 等发现技能溢价变化，但「任务重组 → 技能需求 → 溢价」链条未被直接检验。', confidence:'中', strength:'中', sources:2, recommended:false, evidence:[
+      { doc:'N32_人工智能、劳动力任务类型与城市规模工资溢价_2023.pdf', page:'第 15 页', quote:'……任务类型构成变化或是工资溢价的重要渠道……', stance:'支持', match:'已定位' }
+    ]},
+    { id:'g8', type:'method', title:'劳动时长与工作强度缺少微观数据', conclusion:'N28 用宏观数据考察劳动时长，个体层面的工作强度与加班行为证据不足。', confidence:'中', strength:'中', sources:2, recommended:false, evidence:[
+      { doc:'N28_工业机器人的应用如何影响劳动时长_2025.pdf', page:'第 8 页', quote:'……受数据所限，本文未考察个体层面的工作强度……', stance:'支持', match:'已定位' }
+    ]}
+  ];
+
+  const MOCK_TOPICS = [
+    { id:'t1', gapId:'g1', dir:'生成式 AI 暴露的福利效应机制研究', title:'《大语言模型冲击下的就业满意度：任务替代焦虑与职业调整成本的中介机制》', why:'价值：填补机制证据空白；数据：可用同源微观调查做中介分析；缺口：对应 G1。' },
+    { id:'t2', gapId:'g2', dir:'AI 渗透测度的稳健性研究', title:'《测度口径重要吗：AI 渗透度指标分歧对就业效应结论的影响》', why:'价值：为领域提供测度校准；数据：复用公开专利与职业数据；缺口：对应 G2。' },
+    { id:'t3', gapId:'g3', dir:'服务业与县域的 AI 就业效应', title:'《人工智能对县域服务业就业的影响：基于公开统计与招聘数据的自然实验》', why:'价值：覆盖样本空白；数据：县域统计 + 服务企业注册数据；缺口：对应 G3。' },
+    { id:'t4', gapId:'g4', dir:'替代与创造的调和机制', title:'《技术方向如何决定就业命运：任务创造视角下机器人就业效应的再检验》', why:'价值：调和核心分歧；数据：IFR 机器人数据 + 任务数据；缺口：对应 G4。' },
+    { id:'t5', gapId:'g5', dir:'任务重组的技能溢价机制', title:'《任务重组与技能溢价：基于任务数据的机制检验》', why:'价值：机制缺口；数据：任务数据库；缺口：对应 G5（低置信，建议人工核验）。' },
+    { id:'t6', gapId:'g6', dir:'AI 就业政策的效应评估', title:'《技能培训能否缓冲 AI 冲击：基于培训项目名单的政策评估》', why:'价值：政策空白 + 现实需求；数据：培训项目名单数据；缺口：对应 G6。' }
+  ];
+
+  const MOCK_DESIGNS = [
+    { id:'d1', topicId:'t1', question:'任务替代焦虑与职业调整成本是否中介了 LLM 暴露率对就业满意度的影响？', method:'中介效应模型 + 工具变量稳健性检验', data:'同源微观调查（2024–2026）+ 职业暴露指数', steps:['构造暴露率指标','检验主效应','中介效应检验','稳健性与异质性'], risks:'暴露率外生性、样本选择偏差、共同方法偏差' },
+    { id:'d2', topicId:'t2', question:'不同 AI 渗透度测度口径在多大程度上改变就业效应的方向与显著性？', method:'多测度对比 + 敏感性分析 + 元回归', data:'公开专利数据、职业暴露指数、既有研究系数', steps:['复现三种测度','统一样本与模型','比较系数','元回归解释差异'], risks:'测度误差、样本口径不一致' },
+    { id:'d3', topicId:'t3', question:'AI 应用对县域服务业就业的影响是否不同于制造业？', method:'双重差分 + 异质性分析', data:'县域统计年鉴、服务企业注册数据、招聘平台数据', steps:['识别冲击时点','构造处理组/对照组','DID 估计','服务业/县域异质性'], risks:'冲击外生性、数据覆盖不全' },
+    { id:'d4', topicId:'t4', question:'任务创造强度是否解释机器人应用对就业总量的替代/创造差异？', method:'任务创造指数 + 交互项 + 分组检验', data:'IFR 机器人数据、任务数据库、行业面板', steps:['构造任务创造指数','交互项回归','分组检验','机制讨论'], risks:'任务创造测度、行业口径变化' },
+    { id:'d5', topicId:'t5', question:'任务重组是否通过技能需求变化解释技能溢价？', method:'任务数据中介模型 + 行业面板', data:'任务数据库、工资调查、行业面板', steps:['构造任务重组指标','检验主效应','技能需求中介','稳健性检验'], risks:'任务指标外生性、技能需求测度' },
+    { id:'d6', topicId:'t6', question:'技能培训与失业保险如何缓冲 AI 冲击？', method:'政策评估：DID / 事件研究 + 异质性分析', data:'培训项目名单、失业保险领取记录、劳动力调查', steps:['识别政策对象','构造处理组/对照组','DID / 事件研究','成本收益讨论'], risks:'政策内生性、样本选择偏差' }
+  ];
+
+  /* ================= 状态 ================= */
+  const state = {
+    view:'home',
+    step:0,
+    maxStep:0,
+    mode:'new',            // new / demo / saved
+    importMethod:'pdf',
+    files:[],
+    docs:[],
+    tag:'',
+    gaps:[],
+    topics:[],
+    designs:[],
+    selectedGaps:new Set(),
+    selectedTopics:new Set(),
+    selectedDesigns:new Set(),
+    gapFilter:'all',
+    zeroGap:false,
+    simError:'',
+    wbSelected:'g1',
+    wbFilter:'all',
+    status:{},             // id -> keep / excluded / verified
+    settings:{ hasKey:false, budget:10, privacyAccepted:false },
+    savedAt:null
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = (bytes) => (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  const nowStamp = () => {
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+  };
+  const dateLabel = () => new Date().toLocaleDateString('zh-CN');
+
+  function toast(msg, kind) {
+    const t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { t.className = 'toast'; }, 2400);
+  }
+
+  function openModal(title, body, actions, wide) {
+    const m = $('#modal');
+    m.innerHTML = '<div class="modal-card' + (wide ? ' wide' : '') + '">' +
+      '<div class="modal-head"><h3 id="modalTitle">' + esc(title) + '</h3>' +
+      '<button class="btn sm ghost" data-action="modal-close" aria-label="关闭">关闭</button></div>' +
+      '<div class="modal-body">' + body + '</div>' +
+      '<div class="modal-actions">' + (actions || '<button class="btn" data-action="modal-close">知道了</button>') + '</div>' +
+      '</div>';
+    m.classList.remove('hidden');
+    const first = m.querySelector('button, input, select, textarea');
+    if (first) first.focus();
+  }
+  function closeModal() {
+    const m = $('#modal');
+    m.classList.add('hidden');
+    m.innerHTML = '';
+  }
+
+  function openP1(feature) {
+    openModal('P1 规划中：' + feature,
+      '<p>该功能在 <b>04-PRD v0.3</b> 中列为 <b>P1</b>，不纳入本期 P0 的 DoD。原型保留入口，便于试用时讨论。</p>' +
+      '<p class="muted small">当前可继续使用 P0 流程；P1 的具体实现会在 P0 验收后另行确认。</p>',
+      '<button class="btn primary" data-action="modal-close">继续 P0 流程</button>');
+  }
+
+  /* ================= 持久化 ================= */
+  const STORE_KEY = 'gap_proto_state_v1';
+  function save() {
+    try {
+      const snap = {
+        view:state.view, step:state.step, maxStep:state.maxStep, mode:state.mode,
+        importMethod:state.importMethod, files:state.files, docs:state.docs, tag:state.tag,
+        gaps:state.gaps, topics:state.topics, designs:state.designs,
+        selectedGaps:Array.from(state.selectedGaps), selectedTopics:Array.from(state.selectedTopics),
+        selectedDesigns:Array.from(state.selectedDesigns), gapFilter:state.gapFilter,
+        zeroGap:state.zeroGap, wbSelected:state.wbSelected, wbFilter:state.wbFilter,
+        status:state.status, settings:{ hasKey:state.settings.hasKey, budget:state.settings.budget, privacyAccepted:state.settings.privacyAccepted },
+        savedAt:new Date().toISOString()
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(snap));
+      state.savedAt = snap.savedAt;
+      renderSaveBadge();
+    } catch (e) { /* 本地存储不可用时静默 */ }
+  }
+  function hasSaved() {
+    try { return !!localStorage.getItem(STORE_KEY); } catch (e) { return false; }
+  }
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      Object.assign(state, {
+        view:s.view, step:s.step, maxStep:s.maxStep, mode:s.mode || 'new',
+        importMethod:s.importMethod || 'pdf', files:s.files || [], docs:s.docs || [], tag:s.tag || '',
+        gaps:s.gaps || [], topics:s.topics || [], designs:s.designs || [],
+        selectedGaps:new Set(s.selectedGaps || []), selectedTopics:new Set(s.selectedTopics || []),
+        selectedDesigns:new Set(s.selectedDesigns || []),
+        gapFilter:s.gapFilter || 'all', zeroGap:!!s.zeroGap,
+        wbSelected:s.wbSelected || 'g1', wbFilter:s.wbFilter || 'all',
+        status:s.status || {},
+        settings:Object.assign({ hasKey:false, budget:10, privacyAccepted:false }, s.settings || {}),
+        savedAt:s.savedAt || null
+      });
+      render();
+      toast('已恢复上次报告（原型；PDF 副本不保留）', 'ok');
+      return true;
+    } catch (e) { return false; }
+  }
+  function renderSaveBadge() {
+    const el = $('#saveBadge');
+    if (!el) return;
+    el.textContent = state.savedAt ? '已保存到本机' : '本地未保存';
+    el.className = 'badge' + (state.savedAt ? ' ok' : '');
+  }
+
+  /* ================= 渲染：框架 ================= */
+  function render() {
+    renderSteps();
+    renderSaveBadge();
+    const view = $('#view');
+    if (!view) return;
+    if (state.view === 'home') view.innerHTML = renderHome();
+    else if (state.view === 'step1') view.innerHTML = renderStep1();
+    else if (state.view === 'step2') view.innerHTML = renderStep2();
+    else if (state.view === 'step3') view.innerHTML = renderStep3();
+    else if (state.view === 'step4') view.innerHTML = renderStep4();
+    else if (state.view === 'step5') view.innerHTML = renderStep5();
+    else if (state.view === 'step6') view.innerHTML = renderWorkbench();
+    else view.innerHTML = renderHome();
+  }
+
+  function renderSteps() {
+    const nav = $('#steps');
+    if (!nav) return;
+    if (state.view === 'home') { nav.innerHTML = ''; return; }
+    const labels = ['导入','解析确认','缺口','选题','研究设计','报告工作台'];
+    nav.innerHTML = labels.map((label, i) => {
+      const n = i + 1;
+      const cls = n === state.step ? 'on' : (n <= state.maxStep ? 'done' : 'locked');
+      return '<button class="step-pill ' + cls + '" data-action="go-step" data-step="' + n + '" ' +
+        (n > state.maxStep ? 'title="请先完成前一步"' : '') + '>' +
+        '<span class="num">' + (n <= state.maxStep && n !== state.step ? '✓' : n) + '</span>' + label + '</button>';
+    }).join('');
+  }
+
+  /* ================= 首页 ================= */
+  function renderHome() {
+    const last = hasSaved();
+    return '<section class="hero">' +
+      '<div class="eyebrow">AI 研究缺口挖掘助手 · 交互原型</div>' +
+      '<h1>从一批文献，到能开题的<br>研究缺口与选题</h1>' +
+      '<p class="lead">6 步向导：导入文献 → 解析确认 → 缺口 → 选题 → 研究设计 → 报告工作台。每条结论附来源与证据，最终导出可交给导师的开题材料。</p>' +
+      '<div class="hero-actions">' +
+        '<button class="btn primary" data-action="new-analysis">新建分析 →</button>' +
+        '<button class="btn" data-action="demo">示例体验（5 篇）</button>' +
+        '<button class="btn ghost" data-action="open-last">' + (last ? '打开上次报告' : '打开上次报告（暂无）') + '</button>' +
+      '</div>' +
+      '<p class="tiny muted" style="margin-top:14px">' + (last ? '检测到本机有上次报告；打开后 PDF 副本不保留，证据可查看句段但需重新关联原文。' : '首次使用建议先点「示例体验」，30 秒走完主流程。') + '</p>' +
+      '</section>' +
+      '<div class="home-grid">' +
+        feature('01','六步向导','每一步都有「为什么这一步」、推荐默认值与「全部采用推荐」，赶时间也能走完。') +
+        feature('02','证据可回溯','缺口直接引用原文；选题/设计继承父级证据；低置信显式标「证据不足」。') +
+        feature('03','导出开题材料','Word / PDF / Markdown 三格式，含三层结构、证据附录、AI 声明与相对缺口声明。') +
+      '</div>' +
+      '<div class="notice"><b>原型覆盖：</b>P0 主流程可完整体验；P1（题录/DOI/检索式导入、缺口排序、选题评分、综述草稿、研究脉络图、版本历史）以「P1 规划中」呈现。' +
+      ' <button class="btn sm ghost" data-action="open-help">查看说明</button></div>';
+  }
+  function feature(num, title, desc) {
+    return '<div class="feature"><div class="num">' + num + '</div><h3>' + title + '</h3><p>' + desc + '</p></div>';
+  }
+
+  /* ================= 步骤 1：导入 ================= */
+  function renderStep1() {
+    const p1 = state.importMethod !== 'pdf';
+    return '<section class="card">' +
+      '<div class="step-head"><div><div class="eyebrow">步骤 1 / 6</div><h2>导入文献</h2>' +
+      '<p class="muted small">单批建议 10–100 篇；支持 PDF、题录、DOI/链接、检索式四种方式。P0 先做 PDF；其余三种为 P1。</p></div>' +
+      '<div class="meta">' + (state.mode === 'demo' ? '<span class="badge accent">示例模式</span>' : '<span class="badge">新建分析</span>') + '</div></div>' +
+      '<div class="tabs">' +
+        tab('pdf','PDF 上传','') +
+        tab('bib','题录 / 摘要','P1') +
+        tab('doi','DOI / 链接','P1') +
+        tab('query','检索式','P1') +
+      '</div>' +
+      (p1 ? renderP1Import() : renderPdfImport()) +
+      '<div class="step-actions"><button class="btn ghost" data-action="go-home">返回首页</button>' +
+      '<button class="btn primary" data-action="start-parse" ' + (validFileCount() === 0 || validFileCount() > 100 || state.importMethod !== 'pdf' ? 'disabled' : '') + '>开始解析 →</button></div>' +
+      '</section>';
+  }
+  function tab(method, label, p1) {
+    return '<button class="tab' + (state.importMethod === method ? ' on' : '') + '" data-action="set-method" data-method="' + method + '">' +
+      label + (p1 ? ' <span class="badge p1 p1-badge">P1</span>' : '') + '</button>';
+  }
+  function renderPdfImport() {
+    const valid = state.files.filter(f => f.status === 'pending');
+    const skipped = state.files.filter(f => f.status !== 'pending');
+    const over = valid.length > 100;
+    const fewer = valid.length > 0 && valid.length < 10;
+    let banner = '';
+    if (over) banner = '<div class="banner danger"><b>超过 100 篇：</b>单批最多 100 篇，请分批；当前不允许开始解析。</div>';
+    else if (fewer) banner = '<div class="banner warn"><b>少于 10 篇：</b>结果仅供参考；仍可继续。</div>';
+    const list = state.files.length ? '<div class="file-list">' + state.files.map((f, i) =>
+      '<div class="file-item ' + (f.status !== 'pending' ? 'skipped' : '') + '">' +
+      '<span class="name" title="' + esc(f.name) + '">' + (i+1) + '. ' + esc(f.name) + '</span>' +
+      '<span class="row" style="gap:8px"><span class="size">' + fmt(f.size) + '</span>' +
+      (f.status !== 'pending' ? '<span class="badge warn">跳过 · ' + esc(f.reason || '校验未通过') + '</span>' : '<span class="badge">待解析</span>') +
+      '<button class="btn sm ghost" data-action="remove-file" data-id="' + esc(f.id) + '" aria-label="移除 ' + esc(f.name) + '">移除</button></span>' +
+      '</div>').join('') + '</div>' : '<div class="empty">尚未选择文件。可选择自备 PDF，或使用示例数据体验完整流程。</div>';
+    return '<div class="dropzone" id="dropzone">' +
+      '<div class="big">把 PDF 拖到这里，或选择文件</div>' +
+      '<p class="tiny muted" style="margin:4px 0 10px">只显示名称与大小，<b>不读取 / 不解析正文</b>；原型不会上传文件。</p>' +
+      '<div class="row" style="justify-content:center"><button class="btn primary" data-action="pick-files">选择自备文件</button>' +
+      '<button class="btn" data-action="load-demo">使用示例数据（5 篇）</button></div></div>' +
+      banner + list +
+      '<p class="tiny muted" style="margin-top:10px">已选：<b>' + valid.length + '</b> 篇可解析；跳过：<b>' + skipped.length + '</b> 篇。' +
+      (state.mode === 'demo' ? ' 示例数据仅用于体验，不代表真实分析结果。' : '') + '</p>';
+  }
+  function renderP1Import() {
+    const names = { bib:'题录 / 摘要导入', doi:'DOI / 链接导入', query:'检索式导入' };
+    return '<div class="p1-panel"><h3>P1 规划中：' + names[state.importMethod] + '</h3>' +
+      '<p>该导入方式在 04-PRD v0.3 中列为 P1，不纳入本期 P0 的 DoD。原型保留入口，便于试用时讨论。</p>' +
+      '<p class="small muted">当前可先用 PDF 或示例数据走完 P0 主流程；P1 具体交互会在 P0 验收后确认。</p>' +
+      '<div class="row"><button class="btn primary" data-action="set-method" data-method="pdf">返回 PDF 上传</button>' +
+      '<button class="btn" data-action="load-demo">载入示例数据</button></div></div>';
+  }
+  function validFileCount() {
+    return state.files.filter(f => f.status === 'pending').length;
+  }
+
+  /* ================= 步骤 2：解析确认 ================= */
+  function renderStep2() {
+    const parsed = state.docs.filter(d => d.status === 'parsed');
+    const low = state.docs.filter(d => d.status === 'low');
+    const failed = state.docs.filter(d => d.status === 'failed');
+    const included = parsed.filter(d => d.include);
+    const cost = (included.length * 0.12).toFixed(2);
+    const rows = state.docs.map(d => {
+      const isParsed = d.status === 'parsed';
+      const st = isParsed ? '<span class="badge ok">已解析</span>' : d.status === 'low' ? '<span class="badge warn">低文本 / 扫描 · 跳过</span>' : '<span class="badge danger">解析失败 · 跳过</span>';
+      return '<div class="doc-row">' +
+        '<input class="check" type="checkbox" data-check="doc" data-id="' + esc(d.id) + '" ' + (d.include ? 'checked' : '') + ' ' + (isParsed ? '' : 'disabled') + ' aria-label="纳入 ' + esc(d.name) + '">' +
+        '<span class="name" title="' + esc(d.name) + '">' + esc(d.name) + '</span>' +
+        '<span class="size">' + fmt(d.size) + '</span>' +
+        '<span class="st">' + st + '</span>' +
+        '<span class="tag tiny muted">' + esc(d.tag || (state.tag ? state.tag : '—')) + '</span>' +
+        '</div>';
+    }).join('');
+    const errorBanner = state.simError ? '<div class="banner danger"><b>模拟错误：' + esc(state.simError) + '</b>　已保留进度。' +
+      '<button class="btn sm" data-action="retry-analysis">重试</button> <button class="btn sm ghost" data-action="clear-sim-error">取消</button></div>' : '';
+    return '<section class="card">' +
+      '<div class="step-head"><div><div class="eyebrow">步骤 2 / 6</div><h2>确认文献清单</h2>' +
+      '<p class="muted small">解析状态为原型模拟；确认后才会进入摘要/缺口分析。剔除无关文献可减少成本与噪声。</p></div>' +
+      '<div class="meta"><button class="btn sm ghost" data-action="sim-error">原型工具：模拟分析失败</button></div></div>' +
+      errorBanner +
+      '<div class="summary-grid">' +
+        stat('可解析', parsed.length) + stat('低文本/扫描', low.length) + stat('解析失败', failed.length) + stat('已纳入', included.length) +
+      '</div>' +
+      '<div class="row" style="margin:4px 0 10px"><label class="small muted" for="tagInput">本批主题标签（可选）</label>' +
+      '<input class="input" id="tagInput" placeholder="如：AI 与就业 / 数字经济" style="max-width:320px" value="' + esc(state.tag) + '">' +
+      '<span class="tiny muted">预计分析成本：¥' + cost + ' / 预算 ¥' + Number(state.settings.budget || 0).toFixed(2) + '（原型估算）</span></div>' +
+      '<div class="file-list">' + rows + '</div>' +
+      '<p class="tiny muted" style="margin-top:8px">低文本/扫描件按 PRD E4 标注跳过；正式版可通过 OCR 或换版解决（P2）。</p>' +
+      '<div class="step-actions"><button class="btn" data-action="go-step" data-step="1">← 上一步</button>' +
+      '<button class="btn primary" data-action="confirm-docs" ' + (included.length === 0 ? 'disabled' : '') + '>确认文献集，开始找缺口 →</button></div>' +
+      '</section>';
+  }
+  function stat(k, v) {
+    return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+  }
+
+  /* ================= 步骤 3：缺口 ================= */
+  function renderStep3() {
+    if (state.zeroGap) return renderZeroGap();
+    const counts = TYPES.map(t => ({ t, n: state.gaps.filter(g => g.type === t.id).length }));
+    const max = Math.max(1, ...counts.map(c => c.n));
+    const chart = '<div class="chart" role="img" aria-label="候选缺口按 6 类分布">' +
+      counts.map(c => '<button class="chart-row' + (state.gapFilter === c.t.id ? ' on' : '') + '" data-action="filter-gap-type" data-type="' + c.t.id + '" aria-label="' + esc(c.t.name) + ' ' + c.n + ' 条">' +
+        '<span class="chart-label">' + esc(c.t.short) + '</span><span class="chart-track"><span class="chart-bar" style="width:' + (c.n / max * 100) + '%"></span></span><span class="chart-value">' + c.n + '</span></button>').join('') +
+      '<div class="chart-note">点击条形筛选缺口；共 ' + state.gaps.length + ' 条候选 · 已选 ' + state.selectedGaps.size + ' 条</div></div>';
+    const list = filteredGaps();
+    const cards = list.length ? list.map(gapCard).join('') : '<div class="empty">当前筛选下没有缺口。 <button class="btn sm ghost" data-action="clear-gap-filter">清除筛选</button></div>';
+    return '<section class="card">' +
+      '<div class="step-head"><div><div class="eyebrow">步骤 3 / 6</div><h2>研究缺口</h2>' +
+      '<p class="muted small">从 ' + state.docs.filter(d => d.include).length + ' 篇文献中识别出 ' + state.gaps.length + ' 条候选；按 6 类分组。低置信项标「证据不足」。</p></div>' +
+      '<div class="meta"><button class="btn sm" data-action="toggle-zero">演示：0 缺口结果</button></div></div>' +
+      chart +
+      '<div class="row between" style="margin:14px 0 4px"><div class="row">' +
+        '<button class="btn sm" data-action="adopt-all-gaps">全部采用推荐</button>' +
+        (state.gapFilter !== 'all' ? '<button class="btn sm ghost" data-action="clear-gap-filter">清除筛选</button>' : '') +
+      '</div><span class="tiny muted">勾选要保留的缺口；也可以先全部采用推荐。</span></div>' +
+      '<div class="gap-list">' + cards + '</div>' +
+      '<div class="step-actions"><button class="btn" data-action="back-to-docs">← 修改文献集</button>' +
+      '<button class="btn primary" data-action="generate-topics" ' + (state.selectedGaps.size === 0 ? 'disabled' : '') + '>为选中缺口生成选题 →</button></div>' +
+      '</section>';
+  }
+  function filteredGaps() {
+    if (state.gapFilter === 'low') return state.gaps.filter(g => g.confidence === '低');
+    if (state.gapFilter !== 'all') return state.gaps.filter(g => g.type === state.gapFilter);
+    return state.gaps;
+  }
+  function gapCard(g) {
+    const checked = state.selectedGaps.has(g.id);
+    const conf = g.confidence === '高' ? 'ok' : g.confidence === '中' ? 'warn' : 'danger';
+    return '<div class="gap-card' + (g.confidence === '低' ? ' low' : '') + '">' +
+      '<div class="row top" style="justify-content:space-between"><div class="row top">' +
+      '<input class="check" type="checkbox" data-check="gap" data-id="' + esc(g.id) + '" ' + (checked ? 'checked' : '') + ' aria-label="选择缺口 ' + esc(g.title) + '">' +
+      '<div><p class="title">' + esc(g.title) + '</p><p class="concl">' + esc(g.conclusion) + '</p></div></div>' +
+      '<span class="badge ' + conf + '">置信度 ' + esc(g.confidence) + '</span></div>' +
+      '<div class="row" style="gap:6px"><span class="badge">' + esc(TYPE_NAME[g.type]) + '</span>' +
+      '<span class="badge">证据强度 ' + esc(g.strength) + '</span><span class="badge">来源 ' + g.sources + ' 篇</span>' +
+      (g.confidence === '低' ? '<span class="badge danger">证据不足</span>' : '') +
+      (g.recommended ? '<span class="badge ok">推荐</span>' : '') + '</div>' +
+      '<div class="actions"><button class="btn sm" data-action="view-evidence" data-id="' + esc(g.id) + '">查看证据（' + g.evidence.length + '）</button>' +
+      '<button class="btn sm ghost" data-action="toggle-gap" data-id="' + esc(g.id) + '">' + (checked ? '取消选择' : '选择这条') + '</button></div>' +
+      '</div>';
+  }
+  function renderZeroGap() {
+    return '<section class="card"><div class="step-head"><div><div class="eyebrow">步骤 3 / 6 · 0 缺口演示</div><h2>当前文献集中未发现达到证据门槛的缺口</h2></div>' +
+      '<div class="meta"><button class="btn sm" data-action="toggle-zero">关闭演示</button></div></div>' +
+      '<div class="empty-big"><div class="icon">0</div>' +
+      '<p><b>这不等于该领域没有缺口。</b></p>' +
+      '<p class="muted small">本报告仅基于所提供 ' + state.docs.filter(d => d.include).length + ' 篇文献；缺口为批内相对缺口，不代表全球研究空白。可以查看低置信候选，或补充文献后重试。</p>' +
+      '<div class="row" style="justify-content:center"><button class="btn primary" data-action="view-low">查看低置信候选</button>' +
+      '<button class="btn" data-action="back-to-docs">补充文献</button></div></div>' +
+      '<p class="tiny muted">演示目的：验证 PRD H13 / Q15——0 缺口是合法结果，不诱导用户/模型硬造缺口。</p></section>';
+  }
+
+  /* ================= 步骤 4：选题 ================= */
+  function renderStep4() {
+    const topics = state.topics;
+    const cards = topics.length ? topics.map(topicCard).join('') : '<div class="empty">还没有选题。返回上一步选择缺口，或点「全部采用推荐」。</div>';
+    return '<section class="card">' +
+      '<div class="step-head"><div><div class="eyebrow">步骤 4 / 6</div><h2>选题</h2>' +
+      '<p class="muted small">每个缺口生成「研究方向 → 具体题目」两层；勾选要保留的选题。创新性/可行性/热度评分为 P1。</p></div>' +
+      '<div class="meta"><span class="badge">已选 ' + state.selectedTopics.size + ' / ' + topics.length + '</span></div></div>' +
+      '<div class="row between" style="margin:4px 0 10px"><button class="btn sm" data-action="adopt-all-topics">全部采用推荐</button>' +
+      '<span class="tiny muted">选题评分（P1）暂不参与 P0 验收。</span></div>' +
+      '<div class="stack">' + cards + '</div>' +
+      '<div class="step-actions"><button class="btn" data-action="back-to-gaps">← 修改缺口选择</button>' +
+      '<button class="btn primary" data-action="generate-designs" ' + (state.selectedTopics.size === 0 ? 'disabled' : '') + '>为选中选题生成研究设计 →</button></div>' +
+      '</section>';
+  }
+  function topicCard(t) {
+    const checked = state.selectedTopics.has(t.id);
+    const g = state.gaps.find(x => x.id === t.gapId);
+    return '<div class="topic-card">' +
+      '<div class="row top" style="justify-content:space-between"><div class="row top">' +
+      '<input class="check" type="checkbox" data-check="topic" data-id="' + esc(t.id) + '" ' + (checked ? 'checked' : '') + ' aria-label="选择选题 ' + esc(t.title) + '">' +
+      '<div><div class="dir">' + esc(t.dir) + '</div><div class="paper">' + esc(t.title) + '</div>' +
+      '<div class="why">' + esc(t.why) + '</div></div></div>' +
+      '<span class="badge accent">来自 ' + esc(g ? 'G' + g.id.slice(1) : '缺口') + '</span></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-action="open-p1" data-feature="选题评分（创新性/可行性/热度）">选题评分 <span class="badge p1">P1</span></button>' +
+      '<button class="btn sm ghost" data-action="toggle-topic" data-id="' + esc(t.id) + '">' + (checked ? '取消选择' : '选择这条') + '</button></div></div>';
+  }
+
+  /* ================= 步骤 5：研究设计 ================= */
+  function renderStep5() {
+    const designs = state.designs;
+    const cards = designs.length ? designs.map(designCard).join('') : '<div class="empty">还没有研究设计。返回上一步选择选题。</div>';
+    return '<section class="card">' +
+      '<div class="step-head"><div><div class="eyebrow">步骤 5 / 6</div><h2>研究设计</h2>' +
+      '<p class="muted small">为每个选题生成研究问题、方法、数据来源、步骤与风险。确认后进入报告工作台。</p></div>' +
+      '<div class="meta"><span class="badge">已确认 ' + state.selectedDesigns.size + ' / ' + designs.length + '</span></div></div>' +
+      '<div class="stack">' + cards + '</div>' +
+      '<div class="step-actions"><button class="btn" data-action="back-to-topics">← 修改选题</button>' +
+      '<button class="btn primary" data-action="generate-report" ' + (state.selectedDesigns.size === 0 ? 'disabled' : '') + '>进入报告工作台 →</button></div>' +
+      '</section>';
+  }
+  function designCard(d) {
+    const checked = state.selectedDesigns.has(d.id);
+    const t = state.topics.find(x => x.id === d.topicId);
+    return '<div class="design-card">' +
+      '<div class="row top" style="justify-content:space-between"><div class="row top">' +
+      '<input class="check" type="checkbox" data-check="design" data-id="' + esc(d.id) + '" ' + (checked ? 'checked' : '') + ' aria-label="确认研究设计 ' + esc(d.question) + '">' +
+      '<div><div class="muted tiny">来自选题：' + esc(t ? t.dir : d.topicId) + '</div><h4 style="margin-top:2px">' + esc(d.question) + '</h4></div></div>' +
+      '<span class="badge ' + (checked ? 'ok' : '') + '">' + (checked ? '已确认' : '待确认') + '</span></div>' +
+      '<dl class="kv" style="margin-top:8px"><dt>方法</dt><dd>' + esc(d.method) + '</dd>' +
+      '<dt>数据来源</dt><dd>' + esc(d.data) + '</dd>' +
+      '<dt>步骤</dt><dd>' + d.steps.map((s, i) => (i + 1) + '. ' + esc(s)).join('；') + '</dd>' +
+      '<dt>风险</dt><dd>' + esc(d.risks) + '</dd></dl>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-action="open-p1" data-feature="研究设计可测试性评分">可测试性评分 <span class="badge p1">P1</span></button>' +
+      '<button class="btn sm ghost" data-action="toggle-design" data-id="' + esc(d.id) + '">' + (checked ? '取消确认' : '确认采用') + '</button></div></div>';
+  }
+
+  /* ================= 步骤 6：工作台 ================= */
+  function renderWorkbench() {
+    const visible = treeItems(state.wbFilter);
+    const tree = visible.length ? visible.map(treeItem).join('') : '<div class="empty" style="margin:8px">当前筛选下没有条目。</div>';
+    const detail = workbenchDetail();
+    return '<section class="card">' +
+      '<div class="step-head"><div><div class="eyebrow">步骤 6 / 6</div><h2>报告工作台</h2>' +
+      '<p class="muted small">核对证据、保留/排除、查看原文；排序/重生成/版本历史为 P1。导出前请读 AI 声明与相对缺口声明。</p></div>' +
+      '<div class="meta"><span class="badge">' + (state.mode === 'demo' ? '示例数据' : '分析结果') + '</span></div></div>' +
+      '<div class="workbench">' +
+        '<div class="tree"><div class="tree-head"><div class="row between"><b class="small">条目树</b>' +
+          '<span class="tiny muted">' + visible.length + ' 项</span></div>' +
+          '<div class="row" style="gap:4px;margin-top:6px">' +
+          ['all','keep','excluded'].map(f => '<button class="btn sm' + (state.wbFilter === f ? ' primary' : '') + '" data-action="wb-filter" data-filter="' + f + '">' + ({all:'全部',keep:'保留',excluded:'已排除'}[f]) + '</button>').join('') +
+          '</div></div><div class="tree-body">' + tree + '</div></div>' +
+        '<div class="detail">' + detail + '</div>' +
+        '<div class="side"><h4>操作</h4>' + sideActions() + '</div>' +
+      '</div>' +
+      '<div class="divider"></div>' +
+      '<div class="row between"><div class="row">' +
+        '<button class="btn primary" data-action="open-export">导出报告</button>' +
+        '<button class="btn" data-action="open-p1" data-feature="研究脉络图">研究脉络图 <span class="badge p1">P1</span></button>' +
+        '<button class="btn" data-action="open-p1" data-feature="文献综述草稿">文献综述草稿 <span class="badge p1">P1</span></button>' +
+      '</div><button class="btn ghost" data-action="restart">重新开始</button></div>' +
+      '<p class="tiny muted" style="margin-top:10px">依据 04-PRD v0.3：P0 工作台只做查看/证据/保留/排除/查看原文；排序、重生成、版本历史为 P1。</p>' +
+      '</section>';
+  }
+  function treeItems(filter) {
+    const items = [];
+    state.gaps.filter(g => state.selectedGaps.has(g.id)).forEach(g => {
+      const st = statusOf(g.id);
+      const match = filter === 'all' || filter === st;
+      if (!match) return;
+      items.push({ id:g.id, kind:'gap', label:'G' + g.id.slice(1) + ' · ' + g.title, sub:TYPE_SHORT[g.type] + ' · 置信 ' + g.confidence, status:st });
+      if (st !== 'excluded') {
+        state.topics.filter(t => t.gapId === g.id && state.selectedTopics.has(t.id)).forEach(t => {
+          const ts = statusOf(t.id);
+          if (filter !== 'all' && filter !== ts) return;
+          items.push({ id:t.id, kind:'topic', label:'选题 · ' + t.dir, sub:'来自 ' + g.id.toUpperCase(), status:ts, child:true });
+          if (ts !== 'excluded') {
+            state.designs.filter(d => d.topicId === t.id && state.selectedDesigns.has(d.id)).forEach(d => {
+              const ds = statusOf(d.id);
+              if (filter !== 'all' && filter !== ds) return;
+              items.push({ id:d.id, kind:'design', label:'设计 · ' + d.question.slice(0, 26) + '…', sub:'来自 ' + t.id.toUpperCase(), status:ds, child:true });
+            });
+          }
+        });
+      }
+    });
+    return items;
+  }
+  function treeItem(item) {
+    const on = state.wbSelected === item.id;
+    const dim = item.status === 'excluded';
+    const badge = item.status === 'verified' ? '<span class="badge ok">已核验</span>' : item.status === 'excluded' ? '<span class="badge danger">已排除</span>' : '';
+    return '<button class="tree-item' + (on ? ' on' : '') + (item.child ? ' tree-child' : '') + (dim ? ' dim' : '') + '" data-action="wb-select" data-id="' + esc(item.id) + '">' +
+      '<span class="row between" style="gap:4px"><span>' + esc(item.label) + '</span>' + badge + '</span>' +
+      '<span class="sub">' + esc(item.sub) + '</span></button>';
+  }
+  function statusOf(id) { return state.status[id] || 'keep'; }
+  function workbenchDetail() {
+    const id = state.wbSelected;
+    const g = state.gaps.find(x => x.id === id);
+    const t = state.topics.find(x => x.id === id);
+    const d = state.designs.find(x => x.id === id);
+    if (g) return gapDetail(g);
+    if (t) return topicDetail(t);
+    if (d) return designDetail(d);
+    return '<div class="empty-big"><div class="icon">—</div><p>从左侧选择一个条目查看详情。</p></div>';
+  }
+  function gapDetail(g) {
+    const conf = g.confidence === '高' ? 'ok' : g.confidence === '中' ? 'warn' : 'danger';
+    return '<div class="row between"><span class="badge">研究缺口 · G' + g.id.slice(1) + '</span><span class="badge ' + conf + '">置信度 ' + esc(g.confidence) + '</span></div>' +
+      '<h2 class="paper-title">' + esc(g.title) + '</h2>' +
+      '<p>' + esc(g.conclusion) + '</p>' +
+      '<div class="row"><span class="badge">' + esc(TYPE_NAME[g.type]) + '</span><span class="badge">证据强度 ' + esc(g.strength) + '</span><span class="badge">来源 ' + g.sources + ' 篇</span></div>' +
+      '<div class="divider"></div><h4>证据（' + g.evidence.length + ' 条）</h4>' +
+      g.evidence.map(e => evidenceBlock(e)).join('') +
+      '<p class="tiny muted">本内容由 AI 生成，须人工核验；证据见附录。</p>' +
+      '<div class="banner">本报告仅基于所提供 ' + state.docs.filter(x => x.include).length + ' 篇文献；缺口为批内相对缺口，不代表全球研究空白。</div>';
+  }
+  function topicDetail(t) {
+    const g = state.gaps.find(x => x.id === t.gapId);
+    return '<div class="row between"><span class="badge accent">选题 · ' + t.id.toUpperCase() + '</span><span class="badge">来自 G' + (g ? g.id.slice(1) : '?') + '</span></div>' +
+      '<h2 class="paper-title">' + esc(t.title) + '</h2>' +
+      '<p><b>研究方向：</b>' + esc(t.dir) + '</p><p class="muted">' + esc(t.why) + '</p>' +
+      '<div class="banner">证据：继承自缺口 G' + (g ? g.id.slice(1) : '?') + ' 的直接证据；选题本身为生成性综合，不单独要求原文句段。</div>' +
+      '<p class="tiny muted">本内容由 AI 生成，须人工核验。</p>';
+  }
+  function designDetail(d) {
+    const t = state.topics.find(x => x.id === d.topicId);
+    return '<div class="row between"><span class="badge p1">研究设计 · ' + d.id.toUpperCase() + '</span><span class="badge">来自 ' + (t ? t.id.toUpperCase() : d.topicId) + '</span></div>' +
+      '<h2 class="paper-title">' + esc(d.question) + '</h2>' +
+      '<dl class="kv"><dt>方法</dt><dd>' + esc(d.method) + '</dd><dt>数据来源</dt><dd>' + esc(d.data) + '</dd>' +
+      '<dt>步骤</dt><dd>' + d.steps.map((s, i) => (i + 1) + '. ' + esc(s)).join('<br>') + '</dd><dt>风险</dt><dd>' + esc(d.risks) + '</dd></dl>' +
+      '<div class="banner">证据：继承自选题/缺口；研究设计为生成性综合，不单独要求原文句段。</div>' +
+      '<p class="tiny muted">本内容由 AI 生成，须人工核验。</p>';
+  }
+  function evidenceBlock(e) {
+    return '<div class="evidence"><div class="row between"><span><b>' + esc(e.doc) + '</b> · ' + esc(e.page) + '</span>' +
+      '<span class="badge ' + (e.match === '未匹配' ? 'danger' : 'ok') + '">' + esc(e.match) + '</span></div>' +
+      '<q>' + esc(e.quote) + '</q><div class="row" style="margin-top:4px"><span class="badge">' + esc(e.stance) + '</span>' +
+      '<button class="btn sm ghost" data-action="open-evidence" data-doc="' + esc(e.doc) + '" data-page="' + esc(e.page) + '" data-quote="' + esc(e.quote) + '" data-match="' + esc(e.match) + '">查看原文</button></div></div>';
+  }
+  function sideActions() {
+    const id = state.wbSelected;
+    const st = statusOf(id);
+    const item = state.gaps.find(x => x.id === id) || state.topics.find(x => x.id === id) || state.designs.find(x => x.id === id);
+    if (!item) return '<p class="tiny muted">选择一个条目后可操作。</p>';
+    return '<p class="small muted">当前：' + esc(id.toUpperCase()) + ' · ' + ({keep:'保留',excluded:'已排除',verified:'已核验'}[st]) + '</p>' +
+      '<button class="btn" data-action="wb-status" data-id="' + esc(id) + '" data-status="keep">保留</button>' +
+      '<button class="btn" data-action="wb-status" data-id="' + esc(id) + '" data-status="excluded">排除（可恢复）</button>' +
+      '<button class="btn" data-action="wb-status" data-id="' + esc(id) + '" data-status="keep">恢复已排除</button>' +
+      '<button class="btn" data-action="wb-verify" data-id="' + esc(id) + '">标记已核验</button>' +
+      '<button class="btn" data-action="open-p1" data-feature="排序 / 重生成此条 / 版本历史">重生成此条 <span class="badge p1">P1</span></button>' +
+      '<div class="divider"></div><p class="tiny muted">P0 只做查看、保留/排除、查看原文；排序/重生成/版本历史为 P1。</p>';
+  }
+
+  /* ================= 动作 ================= */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    switch (action) {
+      case 'new-analysis': resetToNew(); break;
+      case 'demo': loadDemo(); break;
+      case 'open-last': openLast(); break;
+      case 'go-home': state.view = 'home'; state.step = 0; render(); break;
+      case 'open-help': openHelp(); break;
+      case 'open-settings': openSettings(); break;
+      case 'pick-files': $('#fileInput').click(); break;
+      case 'load-demo': loadDemo(); break;
+      case 'set-method': state.importMethod = el.dataset.method; render(); break;
+      case 'remove-file': state.files = state.files.filter(f => f.id !== el.dataset.id); render(); break;
+      case 'start-parse': startParse(); break;
+      case 'sim-error': state.simError = 'API 限流（429）· 阶段级暂停'; render(); break;
+      case 'clear-sim-error': state.simError = ''; render(); break;
+      case 'retry-analysis': state.simError = ''; render(); confirmDocs(); break;
+      case 'confirm-docs': confirmDocs(); break;
+      case 'confirm-docs-force': closeModal(); confirmDocsForce(); break;
+      case 'accept-privacy': state.settings.privacyAccepted = true; closeModal(); runGapAnalysis(); break;
+      case 'go-step': goStep(Number(el.dataset.step)); break;
+      case 'go-step-force': closeModal(); forceGo(Number(el.dataset.step)); break;
+      case 'back-to-docs': backToDocs(); break;
+      case 'filter-gap-type': state.gapFilter = state.gapFilter === el.dataset.type ? 'all' : el.dataset.type; render(); break;
+      case 'clear-gap-filter': state.gapFilter = 'all'; render(); break;
+      case 'toggle-zero': state.zeroGap = !state.zeroGap; render(); break;
+      case 'view-low': state.zeroGap = false; state.gapFilter = 'low'; render(); break;
+      case 'adopt-all-gaps': state.selectedGaps = new Set(state.gaps.filter(g => g.recommended).map(g => g.id)); render(); toast('已采用推荐缺口（' + state.selectedGaps.size + ' 条）', 'ok'); break;
+      case 'toggle-gap': toggleGap(el.dataset.id); break;
+      case 'view-evidence': openEvidenceById(el.dataset.id); break;
+      case 'open-evidence': openEvidence(el.dataset.doc, el.dataset.page, el.dataset.quote, el.dataset.match); break;
+      case 'generate-topics': generateTopics(); break;
+      case 'adopt-all-topics': state.selectedTopics = new Set(state.topics.map(t => t.id)); render(); toast('已采用全部选题', 'ok'); break;
+      case 'toggle-topic': toggleTopic(el.dataset.id); break;
+      case 'generate-designs': generateDesigns(); break;
+      case 'toggle-design': toggleDesign(el.dataset.id); break;
+      case 'generate-report': generateReport(); break;
+      case 'back-to-gaps': backToGaps(); break;
+      case 'back-to-topics': backToTopics(); break;
+      case 'wb-select': state.wbSelected = el.dataset.id; render(); break;
+      case 'wb-filter': state.wbFilter = el.dataset.filter; render(); break;
+      case 'wb-status': setStatus(el.dataset.id, el.dataset.status); break;
+      case 'wb-verify': setStatus(el.dataset.id, 'verified'); break;
+      case 'open-export': openExport(); break;
+      case 'do-export': doExport(); break;
+      case 'restart': confirmRestart(); break;
+      case 'open-p1': openP1(el.dataset.feature || '该功能'); break;
+      case 'modal-close': closeModal(); break;
+      case 'save-settings': saveSettings(); break;
+      case 'check-key': checkKey(); break;
+      case 'clear-data': confirmClear(); break;
+      case 'confirm-clear': doClear(); break;
+      default: toast('原型提示：该操作尚未实现', 'warn');
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    const el = e.target;
+    if (el.id === 'fileInput') { handleFiles(el.files); el.value = ''; return; }
+    if (el.id === 'exportScope') {
+      const c = exportCounts(el.value);
+      const p = $('#exportCounts');
+      if (p) p.innerHTML = '<b>当前范围包含：</b>' + c.gaps + ' 条缺口 · ' + c.topics + ' 条选题 · ' + c.designs + ' 份设计。';
+      return;
+    }
+    if (el.dataset.check === 'doc') toggleDoc(el.dataset.id, el.checked);
+    if (el.dataset.check === 'gap') { el.checked ? state.selectedGaps.add(el.dataset.id) : state.selectedGaps.delete(el.dataset.id); render(); }
+    if (el.dataset.check === 'topic') { el.checked ? state.selectedTopics.add(el.dataset.id) : state.selectedTopics.delete(el.dataset.id); render(); }
+    if (el.dataset.check === 'design') { el.checked ? state.selectedDesigns.add(el.dataset.id) : state.selectedDesigns.delete(el.dataset.id); render(); }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'tagInput') state.tag = e.target.value;
+  });
+
+  document.addEventListener('dragenter', function (e) {
+    const dz = e.target.closest && e.target.closest('#dropzone');
+    if (dz) { e.preventDefault(); dz.classList.add('drag'); }
+  });
+  document.addEventListener('dragover', function (e) {
+    const dz = e.target.closest && e.target.closest('#dropzone');
+    if (dz) { e.preventDefault(); dz.classList.add('drag'); }
+  });
+  document.addEventListener('dragleave', function (e) {
+    const dz = e.target.closest && e.target.closest('#dropzone');
+    if (dz) dz.classList.remove('drag');
+  });
+  document.addEventListener('drop', function (e) {
+    const dz = e.target.closest && e.target.closest('#dropzone');
+    if (!dz) return;
+    e.preventDefault(); dz.classList.remove('drag'); handleFiles(e.dataTransfer.files);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  /* ================= 核心流程 ================= */
+  function resetToNew() {
+    closeModal();
+    state.view = 'step1'; state.step = 1; state.maxStep = 1; state.mode = 'new';
+    state.importMethod = 'pdf'; state.files = []; state.docs = []; state.tag = '';
+    state.gaps = []; state.topics = []; state.designs = [];
+    state.selectedGaps = new Set(); state.selectedTopics = new Set(); state.selectedDesigns = new Set();
+    state.gapFilter = 'all'; state.zeroGap = false; state.simError = '';
+    state.wbSelected = 'g1'; state.wbFilter = 'all'; state.status = {};
+    save(); render();
+  }
+  function loadDemo() {
+    closeModal();
+    state.mode = 'demo'; state.files = SAMPLE_DOCS.map(d => Object.assign({}, d, { demoStatus:d.status, status:'pending' }));
+    state.view = 'step1'; state.step = 1; state.maxStep = 1;
+    state.docs = []; state.gaps = []; state.topics = []; state.designs = [];
+    state.selectedGaps = new Set(); state.selectedTopics = new Set(); state.selectedDesigns = new Set();
+    state.importMethod = 'pdf'; state.zeroGap = false; state.simError = '';
+    save(); render(); toast('示例数据已载入：5 篇（仅清单，不解析正文）', 'ok');
+  }
+  function openLast() {
+    if (!hasSaved()) {
+      openModal('还没有上次报告', '<p>本机没有可恢复的报告。可以新建分析，或先用 5 篇示例体验完整流程。</p>',
+        '<button class="btn" data-action="modal-close">取消</button><button class="btn" data-action="demo">示例体验</button><button class="btn primary" data-action="new-analysis">新建分析</button>');
+      return;
+    }
+    if (!loadSaved()) toast('无法恢复上次报告，请新建分析或使用示例', 'warn');
+  }
+  function handleFiles(fileList) {
+    const arr = Array.from(fileList || []);
+    if (!arr.length) return;
+    const existing = new Set(state.files.map(f => f.name + '|' + f.size));
+    arr.forEach((f, i) => {
+      const id = 'f' + Date.now() + '_' + i;
+      const isPdf = /\.pdf$/i.test(f.name);
+      const tooBig = f.size > 50 * 1024 * 1024;
+      const dup = existing.has(f.name + '|' + f.size);
+      let status = 'pending', reason = '';
+      if (!isPdf) { status = 'skip'; reason = '非 PDF'; }
+      else if (tooBig) { status = 'skip'; reason = '超过 50MB'; }
+      else if (dup) { status = 'skip'; reason = '疑似重复'; }
+      else existing.add(f.name + '|' + f.size);
+      state.files.push({ id, name:f.name, size:f.size, status, reason });
+    });
+    state.mode = 'new';
+    render();
+    const ok = state.files.filter(f => f.status === 'pending').length;
+    toast(ok ? '已加入 ' + ok + ' 篇（仅名称/大小，未读取正文）' : '没有可解析的 PDF；请检查文件', ok ? 'ok' : 'warn');
+  }
+  function startParse() {
+    const valid = state.files.filter(f => f.status === 'pending');
+    if (!valid.length) return toast('请先选择 PDF 或使用示例数据', 'warn');
+    if (valid.length > 100) return toast('单批最多 100 篇，请分批', 'error');
+    const docs = valid.map((f, i) => {
+      let status = 'parsed';
+      if (state.mode === 'demo' && f.demoStatus) status = f.demoStatus;
+      else if (i > 0 && i % 7 === 0) status = 'low';
+      else if (i > 0 && i % 11 === 0) status = 'failed';
+      return { id:f.id || ('d' + (i + 1)), name:f.name, size:f.size, status, include:status === 'parsed', tag:'' };
+    });
+    state.docs = docs;
+    state.view = 'step2'; state.step = 2; state.maxStep = 2;
+    save(); render();
+    toast('原型模拟：已读取文件名，未解析正文', 'ok');
+  }
+  function toggleDoc(id, checked) {
+    const d = state.docs.find(x => x.id === id);
+    if (d && d.status === 'parsed') d.include = checked;
+    render();
+  }
+  function confirmDocs() {
+    const included = state.docs.filter(d => d.include && d.status === 'parsed');
+    if (!included.length) return toast('至少保留 1 篇可解析文献', 'warn');
+    if (included.length < 10) {
+      openModal('少于 10 篇文献', '<p>当前可分析 <b>' + included.length + '</b> 篇。少于 10 篇时结果仅供参考，是否继续？</p>',
+        '<button class="btn" data-action="modal-close">回去补文献</button><button class="btn primary" data-action="confirm-docs-force">继续</button>');
+      return;
+    }
+    if (!state.settings.privacyAccepted) { openPrivacy(); return; }
+    runGapAnalysis();
+  }
+  function confirmDocsForce() {
+    if (!state.settings.privacyAccepted) { openPrivacy(); return; }
+    runGapAnalysis();
+  }
+  function openPrivacy() {
+    openModal('隐私与成本提示',
+      '<p><b>文献内容将交由 DeepSeek 云端处理。</b>请勿上传未公开、敏感或涉密材料。</p>' +
+      '<p class="small muted">本原型不联网；正式版会在分析前显示预估成本，并允许在设置页配置预算上限。</p>' +
+      '<p class="small muted">清除本地数据不等同于删除 DeepSeek 云端副本；云端留存/训练政策以 DeepSeek 官方为准。</p>',
+      '<button class="btn" data-action="modal-close">取消</button><button class="btn primary" data-action="accept-privacy">我已知晓，继续</button>');
+  }
+  function runGapAnalysis() {
+    showProgress('正在识别研究缺口', ['摘要抽取', '主题聚类', '六类缺口识别'], 2200, function () {
+      state.gaps = MOCK_GAPS.map(g => Object.assign({}, g, { evidence:g.evidence.map(e => Object.assign({}, e)) }));
+      state.selectedGaps = new Set(state.gaps.filter(g => g.recommended).map(g => g.id));
+      state.zeroGap = false; state.simError = '';
+      state.view = 'step3'; state.step = 3; state.maxStep = 3;
+      save(); render(); toast('已生成 ' + state.gaps.length + ' 条候选缺口（模拟）', 'ok');
+    });
+  }
+  function showProgress(title, stages, duration, done) {
+    let i = 0, canceled = false;
+    openModal(title,
+      '<div class="stage-list" id="stageList">' + stages.map((s, j) => '<div class="' + (j === 0 ? 'on' : '') + '">' + (j + 1) + '. ' + s + '</div>').join('') + '</div>' +
+      '<div class="progress-track"><div class="progress-bar" id="pbar"></div></div><p class="tiny muted">原型模拟进度；正式版按真实阶段推进。</p>',
+      '<button class="btn" data-action="modal-close">取消</button>');
+    const pbar = $('#pbar');
+    const list = $('#stageList');
+    const timer = setInterval(function () {
+      if (canceled) return;
+      const pct = Math.min(100, Math.round(((i + 1) / stages.length) * 100));
+      if (pbar) pbar.style.width = pct + '%';
+      if (list) $$('#stageList > div').forEach((el, j) => { el.className = j < i ? 'done' : j === i ? 'on' : ''; });
+      i++;
+      if (i >= stages.length) {
+        clearInterval(timer);
+        setTimeout(function () { if (!canceled) { closeModal(); done(); } }, 260);
+      }
+    }, Math.max(400, duration / stages.length));
+    function cancel() {
+      if (canceled) return;
+      canceled = true;
+      clearInterval(timer);
+      toast('已取消（原型）', 'warn');
+    }
+    $$('#modal [data-action="modal-close"]').forEach(function (btn) { btn.addEventListener('click', cancel); });
+    function onKey(e) { if (e.key === 'Escape') cancel(); }
+    document.addEventListener('keydown', onKey);
+    setTimeout(function () { document.removeEventListener('keydown', onKey); }, duration + 700);
+  }
+  function generateTopics() {
+    if (!state.selectedGaps.size) return toast('请至少选择 1 条缺口，或使用全部采用推荐', 'warn');
+    showProgress('正在生成选题', ['读取选中缺口', '生成方向与题目', '绑定证据'], 1400, function () {
+      ensureTopics(); state.selectedTopics = new Set(state.topics.map(t => t.id));
+      state.view = 'step4'; state.step = 4; state.maxStep = 4;
+      save(); render(); toast('已生成 ' + state.topics.length + ' 条选题（模拟）', 'ok');
+    });
+  }
+  function ensureTopics() {
+    const selected = state.gaps.filter(g => state.selectedGaps.has(g.id));
+    const topics = [];
+    selected.forEach(g => {
+      const existing = MOCK_TOPICS.filter(t => t.gapId === g.id);
+      if (existing.length) topics.push(...existing.map(t => Object.assign({}, t)));
+      else topics.push({ id:'t-' + g.id, gapId:g.id, dir:'围绕「' + g.title + '」的研究方向', title:'《' + g.title + '：一个可检验的研究设计》', why:'价值：候选方向；数据：需进一步核验；缺口：对应 ' + g.id.toUpperCase() + '。' });
+    });
+    state.topics = topics;
+  }
+  function generateDesigns() {
+    if (!state.selectedTopics.size) return toast('请至少选择 1 条选题', 'warn');
+    showProgress('正在生成研究设计', ['读取选题', '生成问题/方法/数据', '生成步骤与风险'], 1400, function () {
+      ensureDesigns(); state.selectedDesigns = new Set(state.designs.map(d => d.id));
+      state.view = 'step5'; state.step = 5; state.maxStep = 5;
+      save(); render(); toast('已生成 ' + state.designs.length + ' 份研究设计（模拟）', 'ok');
+    });
+  }
+  function ensureDesigns() {
+    const topics = state.topics.filter(t => state.selectedTopics.has(t.id));
+    state.designs = topics.map(t => {
+      const found = MOCK_DESIGNS.find(d => d.topicId === t.id);
+      if (found) return Object.assign({}, found, { steps:found.steps.slice() });
+      return { id:'d-' + t.id, topicId:t.id, question:'「' + t.title.replace(/[《》]/g, '') + '」需要什么数据与方法？', method:'待人工确认（原型通用设计）', data:'待人工确认', steps:['明确研究问题', '选择识别策略', '收集数据', '稳健性检验'], risks:'数据可得性、识别假设' };
+    });
+  }
+  function generateReport() {
+    if (!state.selectedDesigns.size) return toast('请至少确认 1 份研究设计', 'warn');
+    state.designs = state.designs.filter(d => state.selectedDesigns.has(d.id));
+    state.topics = state.topics.filter(t => state.selectedTopics.has(t.id));
+    state.selectedDesigns = new Set(state.designs.map(d => d.id));
+    state.view = 'step6'; state.step = 6; state.maxStep = 6;
+    const first = state.gaps.find(g => state.selectedGaps.has(g.id));
+    state.wbSelected = first ? first.id : 'g1';
+    save(); render(); toast('已进入报告工作台（P0 核心）', 'ok');
+  }
+  function toggleGap(id) {
+    if (state.selectedGaps.has(id)) state.selectedGaps.delete(id); else state.selectedGaps.add(id);
+    render();
+  }
+  function toggleTopic(id) {
+    if (state.selectedTopics.has(id)) state.selectedTopics.delete(id); else state.selectedTopics.add(id);
+    render();
+  }
+  function toggleDesign(id) {
+    if (state.selectedDesigns.has(id)) state.selectedDesigns.delete(id); else state.selectedDesigns.add(id);
+    render();
+  }
+  function goStep(n) {
+    if (n > state.maxStep) return toast('请先完成前一步', 'warn');
+    if (n === state.step) return;
+    if (n < state.step && n >= 2) {
+      openModal('返回修改？', '<p>修改上游会重新生成下游结果；已选内容可能失效。</p>',
+        '<button class="btn" data-action="modal-close">取消</button><button class="btn primary" data-action="go-step-force" data-step="' + n + '">返回修改</button>');
+      return;
+    }
+    forceGo(n);
+  }
+  function forceGo(n) {
+    if (n <= 2) { state.topics = []; state.designs = []; state.selectedTopics = new Set(); state.selectedDesigns = new Set(); }
+    if (n <= 3) { state.designs = []; state.selectedDesigns = new Set(); }
+    state.maxStep = Math.min(state.maxStep, n);
+    state.view = 'step' + n; state.step = n;
+    save(); render();
+  }
+  function backToDocs() { goStep(2); }
+  function backToGaps() { goStep(3); }
+  function backToTopics() { goStep(4); }
+  function setStatus(id, status) {
+    state.status[id] = status;
+    const gap = state.gaps.find(g => g.id === id);
+    if (gap) {
+      state.topics.filter(t => t.gapId === id).forEach(t => {
+        state.status[t.id] = status === 'excluded' ? 'excluded' : (state.status[t.id] === 'excluded' ? 'keep' : state.status[t.id] || 'keep');
+        state.designs.filter(d => d.topicId === t.id).forEach(d => { state.status[d.id] = status === 'excluded' ? 'excluded' : (state.status[d.id] === 'excluded' ? 'keep' : state.status[d.id] || 'keep'); });
+      });
+    }
+    const topic = state.topics.find(t => t.id === id);
+    if (topic) state.designs.filter(d => d.topicId === id).forEach(d => { state.status[d.id] = status === 'excluded' ? 'excluded' : (state.status[d.id] === 'excluded' ? 'keep' : state.status[d.id] || 'keep'); });
+    save(); render(); toast('状态已更新：' + ({keep:'保留',excluded:'已排除',verified:'已核验'}[status] || status), 'ok');
+  }
+
+  /* ================= 证据 / 导出 / 设置 ================= */
+  function openEvidenceById(id) {
+    const g = state.gaps.find(x => x.id === id);
+    if (!g) return;
+    const body = g.evidence.map(e => evidenceBlock(e)).join('') + '<p class="tiny muted">原型不读取 PDF 正文；正式版会打开本地 PDF 副本并定位到页码/段号。</p>';
+    openModal('证据详情 · G' + id.slice(1), body, '<button class="btn primary" data-action="modal-close">关闭</button>', true);
+  }
+  function openEvidence(doc, page, quote, match) {
+    openModal('原文证据（原型模拟）',
+      '<p><b>' + esc(doc) + '</b> · ' + esc(page) + ' · 匹配：' + esc(match) + '</p>' +
+      '<div class="evidence"><q>' + esc(quote) + '</q></div>' +
+      '<p class="small muted">原型不读取 / 不打开 PDF 正文；正式版会打开本地 PDF 副本并定位到该页。若论文不可用，会提示重新关联原文件。</p>',
+      '<button class="btn primary" data-action="modal-close">关闭</button>');
+  }
+  function openExport() {
+    const counts = exportCounts();
+    openModal('导出报告',
+      '<div class="grid-2"><div><label class="small muted" for="exportScope">范围</label>' +
+      '<select class="select" id="exportScope" style="width:100%;margin-top:4px">' +
+      '<option value="all">全部（不含已排除）</option><option value="keep">仅保留</option><option value="verified">仅已核验</option><option value="single">单条（当前选中）</option></select></div>' +
+      '<div><label class="small muted" for="exportFormat">格式</label>' +
+      '<select class="select" id="exportFormat" style="width:100%;margin-top:4px"><option value="md">Markdown（真实下载）</option><option value="doc">Word（原型模拟）</option><option value="pdf">PDF（打印视图）</option></select></div></div>' +
+      '<div class="divider"></div><p class="small" id="exportCounts"><b>当前范围包含：</b>' + counts.gaps + ' 条缺口 · ' + counts.topics + ' 条选题 · ' + counts.designs + ' 份设计。</p>' +
+      '<p class="tiny muted">导出件包含：三层结构、证据附录、AI 声明「本内容由 AI 生成，须人工核验」、相对缺口声明、低置信标记。PDF 通过浏览器打印另存为 PDF。</p>',
+      '<button class="btn" data-action="modal-close">取消</button><button class="btn primary" data-action="do-export">导出</button>');
+  }
+  function exportCounts(scope) {
+    const all = collectExport(scope || 'all');
+    return { gaps:all.gaps.length, topics:all.topics.length, designs:all.designs.length };
+  }
+  function collectExport(scope) {
+    const keep = id => statusOf(id) !== 'excluded';
+    let gaps = state.gaps.filter(g => state.selectedGaps.has(g.id) && keep(g.id));
+    let topics = state.topics.filter(t => state.selectedTopics.has(t.id) && keep(t.id));
+    let designs = state.designs.filter(d => state.selectedDesigns.has(d.id) && keep(d.id));
+    if (scope === 'keep') {
+      gaps = gaps.filter(g => statusOf(g.id) === 'keep');
+      topics = topics.filter(t => statusOf(t.id) === 'keep');
+      designs = designs.filter(d => statusOf(d.id) === 'keep');
+    } else if (scope === 'verified') {
+      gaps = gaps.filter(g => statusOf(g.id) === 'verified');
+      topics = topics.filter(t => statusOf(t.id) === 'verified');
+      designs = designs.filter(d => statusOf(d.id) === 'verified');
+    } else if (scope === 'single') {
+      const id = state.wbSelected;
+      const g = state.gaps.find(x => x.id === id);
+      const t = state.topics.find(x => x.id === id);
+      const d = state.designs.find(x => x.id === id);
+      if (g) { gaps = [g]; topics = topics.filter(x => x.gapId === g.id); designs = designs.filter(x => topics.some(t2 => t2.id === x.topicId)); }
+      else if (t) { gaps = gaps.filter(x => x.id === t.gapId); topics = [t]; designs = designs.filter(x => x.topicId === t.id); }
+      else if (d) { const t2 = state.topics.find(x => x.id === d.topicId); gaps = gaps.filter(x => t2 && x.id === t2.gapId); topics = t2 ? [t2] : []; designs = [d]; }
+      else { gaps = []; topics = []; designs = []; }
+    }
+    return { gaps, topics, designs };
+  }
+  function buildReport(scope) {
+    const { gaps, topics, designs } = collectExport(scope);
+    if (!gaps.length && !topics.length && !designs.length) return null;
+    const includedDocs = state.docs.filter(d => d.include && d.status === 'parsed');
+    let md = '# AI 研究缺口挖掘报告\n\n';
+    md += '> 生成时间：' + dateLabel() + ' ｜ 模式：' + (state.mode === 'demo' ? '示例数据' : '分析结果') + '\n';
+    md += '> **本内容由 AI 生成，须人工核验；证据见附录。**\n';
+    md += '> **本报告仅基于所提供 ' + includedDocs.length + ' 篇文献；缺口为批内相对缺口，不代表全球研究空白。**\n\n';
+    md += '## 一、概览\n\n- 文献：' + includedDocs.length + ' 篇（原型模拟解析）\n- 缺口：' + gaps.length + ' 条\n- 选题：' + topics.length + ' 条\n- 研究设计：' + designs.length + ' 份\n\n';
+    md += '## 二、研究缺口\n\n';
+    gaps.forEach((g, i) => {
+      md += '### G' + (i + 1) + ' ' + g.title + '\n\n';
+      md += '- 类型：' + TYPE_NAME[g.type] + '\n- 置信度：' + g.confidence + ' ｜ 证据强度：' + g.strength + ' ｜ 来源：' + g.sources + ' 篇\n';
+      md += '- 结论：' + g.conclusion + '\n\n';
+      g.evidence.forEach(e => { md += '  - 证据：' + e.doc + '，' + e.page + '（' + e.stance + '，' + e.match + '）\n    > ' + e.quote + '\n'; });
+      md += '\n';
+    });
+    md += '## 三、选题\n\n';
+    topics.forEach((t, i) => { md += '### T' + (i + 1) + ' ' + t.title + '\n\n- 研究方向：' + t.dir + '\n- 论证：' + t.why + '\n\n'; });
+    md += '## 四、研究设计\n\n';
+    designs.forEach((d, i) => {
+      md += '### D' + (i + 1) + ' ' + d.question + '\n\n- 方法：' + d.method + '\n- 数据来源：' + d.data + '\n- 步骤：' + d.steps.map((s, j) => (j + 1) + '. ' + s).join('；') + '\n- 风险：' + d.risks + '\n\n';
+    });
+    md += '## 五、证据附录\n\n';
+    gaps.forEach(g => { g.evidence.forEach(e => { md += '- ' + e.doc + '，' + e.page + '：' + e.quote + '（' + e.match + '）\n'; }); });
+    md += '\n---\n\n报告由「AI 研究缺口挖掘助手」原型生成；全部结论须人工核验。\n';
+    return md;
+  }
+  function doExport() {
+    const scope = ($('#exportScope') || {}).value || 'all';
+    const format = ($('#exportFormat') || {}).value || 'md';
+    const md = buildReport(scope);
+    if (!md) return toast('该范围没有可导出条目，请调整范围或恢复已排除项', 'warn');
+    const name = '缺口报告_' + nowStamp();
+    if (format === 'md') {
+      download(name + '.md', md, 'text/markdown;charset=utf-8');
+    } else if (format === 'doc') {
+      const html = '<html><head><meta charset="utf-8"><style>body{font-family:"Songti SC",SimSun,serif;line-height:1.7;white-space:pre-wrap}</style></head><body>' + esc(md) + '</body></html>';
+      download(name + '.doc', html, 'application/msword;charset=utf-8');
+    } else {
+      printReport(md);
+    }
+    closeModal();
+    toast('已导出 ' + (format === 'md' ? 'Markdown' : format === 'doc' ? 'Word（原型模拟）' : 'PDF（打印视图）'), 'ok');
+  }
+  function download(filename, content, mime) {
+    const blob = new Blob([content], { type:mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+  function printReport(md) {
+    const el = $('#printReport');
+    el.innerHTML = '<pre>' + esc(md) + '</pre>';
+    window.print();
+  }
+  function openHelp() {
+    openModal('原型说明',
+      '<p><b>这是交互原型 v0.1，依据 04-PRD v0.3 制作。</b>用于试用与讨论，不是成品。</p>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;padding:4px;border-bottom:1px solid var(--line)">范围</th><th style="text-align:left;padding:4px;border-bottom:1px solid var(--line)">内容</th></tr></thead><tbody>' +
+      '<tr><td style="padding:4px;border-bottom:1px solid var(--line)">P0 可体验</td><td style="padding:4px;border-bottom:1px solid var(--line)">6 步向导、PDF 清单、解析确认、6 类缺口、选题、研究设计、工作台、证据、三格式导出、设置/隐私、0 缺口、离线示例、快速路径</td></tr>' +
+      '<tr><td style="padding:4px;border-bottom:1px solid var(--line)">P1 占位</td><td style="padding:4px;border-bottom:1px solid var(--line)">题录/DOI/检索式导入、缺口排序、选题评分、综述草稿、研究脉络图、排序/重生成/版本历史、研究设计评分</td></tr>' +
+      '<tr><td style="padding:4px">模拟说明</td><td style="padding:4px">数据、证据、成本均为模拟；文件只读名称/大小，不读正文；Markdown 真实下载，Word/PDF 为原型模拟</td></tr>' +
+      '</tbody></table>',
+      '<button class="btn primary" data-action="modal-close">知道了</button>');
+  }
+  function openSettings() {
+    openModal('设置',
+      '<h4>DeepSeek API Key</h4><p class="tiny muted">仅本机使用；原型不保存 Key、不联网。正式版用系统钥匙串/加密存储，禁止写入日志。</p>' +
+      '<div class="row"><input class="input" id="keyInput" type="password" placeholder="sk-…（原型不会保存）" style="flex:1;min-width:220px">' +
+      '<button class="btn" data-action="check-key">校验（模拟）</button></div>' +
+      '<div class="divider"></div><h4>成本预算</h4><p class="tiny muted">正式版在超预估/超预算时暂停并询问。</p>' +
+      '<div class="row"><label class="small muted" for="budgetInput">全流程预算（¥）</label><input class="input" id="budgetInput" type="number" min="1" step="1" value="' + Number(state.settings.budget || 10) + '" style="max-width:140px"></div>' +
+      '<div class="divider"></div><h4>隐私</h4><p class="small">文献内容将交由 DeepSeek 云端处理；清除本地数据不等同删除云端副本。请勿上传未公开/敏感材料。</p>' +
+      '<label class="row small"><input class="check" type="checkbox" id="privacyCheck" ' + (state.settings.privacyAccepted ? 'checked' : '') + '> 我已知晓并同意云端处理</label>' +
+      '<div class="divider"></div><h4>本地数据</h4><p class="tiny muted">清除本地保存的分析状态（原型不保存 PDF 正文/Key）。</p>' +
+      '<button class="btn danger" data-action="clear-data">清除本地数据</button>',
+      '<button class="btn" data-action="modal-close">取消</button><button class="btn primary" data-action="save-settings">保存设置</button>');
+  }
+  function saveSettings() {
+    const b = $('#budgetInput');
+    const p = $('#privacyCheck');
+    if (b) state.settings.budget = Number(b.value) || 10;
+    if (p) state.settings.privacyAccepted = p.checked;
+    save(); closeModal(); toast('设置已保存（原型）', 'ok');
+  }
+  function checkKey() {
+    const k = ($('#keyInput') || {}).value || '';
+    if (k.length >= 12) toast('连通性校验通过（原型模拟；Key 未保存）', 'ok');
+    else toast('Key 格式无效：至少 12 位（原型模拟）', 'error');
+  }
+  function confirmClear() {
+    openModal('清除本地数据？', '<p>将删除本机保存的分析状态（原型不保存 PDF 正文/Key）。此操作不可撤销。</p>',
+      '<button class="btn" data-action="modal-close">取消</button><button class="btn danger" data-action="confirm-clear">确认清除</button>');
+  }
+  function doClear() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state.view = 'home'; state.step = 0; state.maxStep = 0; state.mode = 'new';
+    state.files = []; state.docs = []; state.gaps = []; state.topics = []; state.designs = [];
+    state.selectedGaps = new Set(); state.selectedTopics = new Set(); state.selectedDesigns = new Set();
+    state.settings = { hasKey:false, budget:10, privacyAccepted:false };
+    state.savedAt = null; closeModal(); render(); toast('本地数据已清除（原型）', 'ok');
+  }
+  function confirmRestart() {
+    openModal('重新开始？', '<p>当前分析会保留在本机（可用「打开上次报告」恢复）；新建分析会从导入重新开始。</p>',
+      '<button class="btn" data-action="modal-close">取消</button><button class="btn primary" data-action="new-analysis">新建分析</button>');
+  }
+
+  /* ================= 初始化 ================= */
+  render();
+})();
+</script>
+</body>
+</html>
