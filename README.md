@@ -46,24 +46,42 @@ http://127.0.0.1:8000
 **云端部署（可选）**：`server.py` 会读取环境变量。平台注入 `PORT` 时自动绑定
 `0.0.0.0:$PORT` 并放开 Host 白名单；也可用 `HOST` 显式指定绑定地址、用
 `GAP_PUBLIC=1` 强制放开白名单。不设置任何环境变量时，行为与本地版完全一致。
-云端为公开环境，请勿配置 DeepSeek Key、勿上传敏感文献；演示模式读取仓库内
-`demo_result.json`，无需 Key 与网络。
+不配 Key 时可走演示模式（读取仓库内 `demo_result.json`，无需 Key 与网络）。
+公开环境一旦配 Key，任何能打开链接的人都能触发分析消耗额度，请按下面第 3 节
+用 Secret 注入并把预算调低，评审结束立即停止服务。
 
 ### 3. 配置 DeepSeek Key
 
-**推荐方式（界面设置页）**：首页 → 设置 → 输入 Key → 保存设置 → 可点「校验」（调用 `/models`，不保存明文回显）。保存后按以下顺序加密存储：
+Key 一律不进 Git：`.gitignore` 已排除 `key.txt`、`secret_key.bin`、`.env*`、`data/`、
+`uploads/`，仓库从不跟踪任何密钥文件。四种方式按场景选用：
+
+| 场景 | 做法 | 是否落盘 | 是否进仓库 |
+|---|---|---|---|
+| 本地（最省事） | 把 Key 明文写入 `06-mvp/key.txt` 一行 | 是（明文） | 否，已忽略 |
+| 本地（推荐） | 首页 → 设置 → 输入 Key → 保存 | 加密（凭据管理器 / `data/secret_key.bin`） | 否 |
+| Codespace（推荐） | 仓库 Settings → Secrets and variables → **Codespaces** → New repository secret，名称 `DEEPSEEK_API_KEY`，值填 Key；重启 Codespace | **否** | **否** |
+| Codespace（临时） | 终端 `printf 'sk-xxx' > key.txt` | 是（明文，删容器即消失） | 否 |
+
+`server.py` 读取顺序：**环境变量 `DEEPSEEK_API_KEY`（或 `GAP_DEEPSEEK_KEY`）→
+Windows 凭据管理器 → AES 加密文件 → `key.txt` 一次性导入**。环境变量由 GitHub 加密
+托管、只存在于容器内存，不会写进容器磁盘、不会回显到网页设置页，因此是公开
+Codespace 唯一推荐的方式。存在环境变量时，设置页的「保存 / 清除 Key」会返回提示
+「由环境变量注入，网页不能修改或清除」，需到 Codespace Secrets 中删除。
+
+**界面设置页**：首页 → 设置 → 输入 Key → 保存设置 → 可点「校验」（调用 `/models`，不回显明文）。保存后按以下顺序加密存储：
 
 1. **Windows 凭据管理器**（目标名 `GapAI.DeepSeekKey`，本机账户可见；stdlib ctypes 实现，零新依赖）；
 2. 凭据管理器不可用时，**AES-256-CTR+HMAC 加密文件** `data/secret_key.bin`（密钥由机器标识 `MachineGuid` 经 PBKDF2 派生，纯标准库实现）。
 
-**旧格式导入**：若存在 `06-mvp/key.txt`（旧版明文文件），程序首次读取时会把其中的 Key 一次性迁移到凭据管理器/AES 存储；迁移后 `key.txt` 不再被读写，但文件保留（是否删除由你决定，可在「清除本地数据」中随 Key 一并删除）。
+**旧格式导入**：若存在 `06-mvp/key.txt`（旧版明文文件），程序首次读取时会把其中的 Key 一次性迁移到凭据管理器/AES 存储；迁移后 `key.txt` 不再被读写，但文件保留（可在「清除本地数据」中随 Key 一并删除）。**本地与 Codespace 是两个独立环境，本地的 `key.txt` 不会同步到 Codespace**，需分别配置。
 
 安全约定：
 
-- Key **不打印、不写日志、不导出、不进版本快照**；错误信息与测试输出不含 Key。
+- Key **不打印、不写日志、不导出、不进版本快照、不进 Git**；错误信息与测试输出不含 Key。
 - 设置页只显示掩码（如 `sk-****abcd`），不回显完整 Key。
-- 清除：设置页「清除已保存 Key」会同时删除凭据管理器条目、`data/secret_key.bin` 与旧 `key.txt`；「清除本地数据」默认含 Key。
+- 清除：设置页「清除已保存 Key」会同时删除凭据管理器条目、`data/secret_key.bin` 与旧 `key.txt`；环境变量注入的 Key 不受影响，须在 Codespace Secrets 中删除。
 - 网络请求只在 Authorization 头携带 Key，仅发往 `api.deepseek.com`。
+- **公开端口风险**：评审期间把设置页「预算」调低（如 ¥1），交完立刻停止 / 删除 Codespace。
 
 ## 二、两种入口
 

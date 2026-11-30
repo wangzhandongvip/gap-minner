@@ -6,9 +6,10 @@ GapMinner · MVP 后端（P0 T1–T15）
 - Python 3 标准库实现；仅监听 127.0.0.1:8000。
 - PDF 解析：子进程调用 pdftotext（按页）。
 - LLM：DeepSeek OpenAI 兼容 /chat/completions，urllib 直连。
-- Key 存储：Windows 凭据管理器（stdlib ctypes）；不可用时 AES-256-CTR+HMAC 加密
-  本地文件（密钥由机器标识 PBKDF2 派生）；key.txt 仅作旧格式导入通道，不作为
-  长期存储。Key 不打印、不写日志、不写入导出文件、不进快照。
+- Key 存储：优先读取部署环境注入的 DEEPSEEK_API_KEY（GitHub Codespaces Secret，
+  不落盘、不进仓库）；其次 Windows 凭据管理器（stdlib ctypes）→ AES-256-CTR+HMAC
+  加密本地文件 → key.txt 旧格式一次性导入。Key 不打印、不写日志、不写入导出文件、
+  不进快照、不进 Git。
 - 结果持久化：data/projects/<id>.json（+ data/projects.json 索引）；解析缓存：data/parsed_docs.json。
 """
 
@@ -573,6 +574,19 @@ def _aes_read():
         return ""
 
 
+def _env_key():
+    """部署环境注入的 Key（GitHub Codespaces Secret / 平台环境变量）。
+
+    不落盘、不进仓库；存在时优先于容器内任何本地存储，
+    避免在公开 Codespace 网页里粘贴 Key 后写入容器磁盘。
+    """
+    for name in ("DEEPSEEK_API_KEY", "GAP_DEEPSEEK_KEY"):
+        val = (os.environ.get(name) or "").strip()
+        if val and len(val) <= 300 and not any(ch.isspace() for ch in val):
+            return val
+    return ""
+
+
 def _legacy_key_read():
     try:
         with open(KEY_FILE, "r", encoding="utf-8") as f:
@@ -622,7 +636,10 @@ def delete_key_everywhere():
 
 
 def read_key():
-    """读取 Key：凭据管理器 → AES 文件 → key.txt 导入（迁移到主存储）。"""
+    """读取 Key：环境变量（部署注入）→ 凭据管理器 → AES 文件 → key.txt 导入。"""
+    env = _env_key()
+    if env:
+        return env
     key = _cred_read()
     if key:
         return key
@@ -640,6 +657,9 @@ def read_key():
 
 def key_store_info():
     """返回 {status, mask}，mask 供设置页展示（只显示掩码）。"""
+    env = _env_key()
+    if env:
+        return {"status": "env", "mask": _key_mask(env)}
     key = _cred_read()
     if key:
         return {"status": "credential", "mask": _key_mask(key)}
@@ -4454,6 +4474,10 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def _api_settings(self):
         body = self._read_json()
+        if _env_key() and (body.get("clear_key") is True or body.get("key")):
+            raise ApiError(400, "env_key_readonly",
+                           "当前 Key 由环境变量注入，网页不能修改或清除。",
+                           "请到 GitHub → Settings → Secrets and variables → Codespaces 删除该 Secret。")
         s = load_settings()
         if "budget" in body:
             try:
