@@ -2,8 +2,8 @@
 
 面向研究生的本地网页工具：上传 10–100 篇 PDF → 解析并抽取原文证据 → 识别 6 类研究缺口 → 生成带证据的候选选题 → 研究设计 → 报告工作台。
 
-- 学号：（待填）
-- 姓名：（待填）
+- 学号：2026210438
+- 姓名：王占东
 - 构建：build `20261130-2235` / 版本：server `v0.5.0` + 前端 `v0.7`
 - GitHub 仓库：https://github.com/wangzhandongvip/gap-minner
 - 原型公网演示（GitHub Pages）：https://wangzhandongvip.github.io/gap-minner/
