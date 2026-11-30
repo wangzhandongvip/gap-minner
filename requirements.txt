@@ -1,2 +1,7 @@
-# GapMinner MVP 仅使用 Python 3 标准库，无第三方依赖。
-# PDF 解析依赖系统工具 pdftotext（poppler-utils），由系统包管理器安装。
+# GapMinner MVP：后端仅用 Python 3 标准库，PDF 解析二选一：
+#   1) 系统工具 pdftotext（poppler-utils）—— 优先使用，按页抽取质量最好；
+#   2) pypdf —— 纯 Python 兜底，未安装 poppler 时自动启用（云端 / 无管理员权限环境）。
+pypdf>=5.0.0
+# pypdf 解析 CFF/Type1 字体时的编码增强，消除中文文献的字体告警。
+fonttools>=4.50.0
+

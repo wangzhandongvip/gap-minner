@@ -1551,9 +1551,9 @@ _PDFTOTEXT = {"path": None, "checked": False}
 
 
 def find_pdftotext():
-    if _PDFTOTEXT["checked"]:
+    """查找 pdftotext；查不到时不缓存失败结果，便于运行时安装后立即生效。"""
+    if _PDFTOTEXT["path"]:
         return _PDFTOTEXT["path"]
-    _PDFTOTEXT["checked"] = True
     found = shutil.which("pdftotext")
     if not found:
         candidates = [
@@ -1567,14 +1567,41 @@ def find_pdftotext():
             if os.path.isfile(c):
                 found = c
                 break
-    _PDFTOTEXT["path"] = found
+    if found:
+        _PDFTOTEXT["path"] = found
     return found
+
+
+def _extract_text_pypdf(path):
+    """无 poppler 时的纯 Python 兜底：按页抽取并以 \\f 分隔，输出与 pdftotext 对齐。"""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        raise RuntimeError(
+            "未找到 pdftotext，且未安装 pypdf。请安装 poppler 并加入 PATH，"
+            "或执行 pip install pypdf。")
+    try:
+        reader = PdfReader(path)
+        if reader.is_encrypted:
+            try:
+                if reader.decrypt("") == 0:
+                    raise RuntimeError("ENCRYPTED")
+            except RuntimeError:
+                raise
+            except Exception:
+                raise RuntimeError("ENCRYPTED")
+        parts = [(pg.extract_text() or "") for pg in reader.pages]
+        return "\f".join(parts) + "\f"
+    except RuntimeError:
+        raise
+    except Exception as exc:
+        raise RuntimeError("pypdf 解析失败：%s" % (str(exc)[:200] or "未知错误"))
 
 
 def _run_pdftotext(path):
     exe = find_pdftotext()
     if not exe:
-        raise RuntimeError("未找到 pdftotext，请安装 poppler 并加入 PATH。")
+        return _extract_text_pypdf(path)
     base = [exe, "-enc", "UTF-8"]
     variants = [base + ["-layout", path, "-"], base + [path, "-"]]
     last_stderr = ""
