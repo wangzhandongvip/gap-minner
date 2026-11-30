@@ -1568,7 +1568,12 @@ function startParse(){
     });
   });
   chain.then(function(){
-    state.uploadStatus='正在解析 PDF…'; render();
+    // 本批全部被跳过时，不要写「正在解析 PDF…」：此时发的是空 file_ids 的
+    // /api/parse，服务端会改为核对已有文献索引，并非在解析刚上传的文件。
+    state.uploadStatus = uploaded.length
+      ? '正在解析 PDF…'
+      : '本批无新增文件，正在核对服务端已有文献…';
+    render();
     var body=uploaded.length?{file_ids:uploaded}:{};
     return apiPost('/api/parse',body);
   }).then(function(data){

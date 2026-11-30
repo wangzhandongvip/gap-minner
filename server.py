@@ -116,7 +116,8 @@ ERROR_CATALOG = [
      "message": "<文件名> 为扫描版，暂不支持 OCR", "recovery": "换用带文本层的版本，或人工核验",
      "data": "其他文件继续"},
     {"id": "E5", "name": "重复文件（哈希）", "trigger": "上传",
-     "message": "<文件名> 与已上传文件重复，已跳过", "recovery": "保留一份即可；如需替换请先移除旧文件",
+     "message": "<文件名> 与已上传文件重复，已跳过（按文件 SHA-256 判定，且旧文件须仍在磁盘上）",
+     "recovery": "保留一份即可；如需替换请先移除旧文件。若旧文件已被清除，重新上传会自动覆盖失效索引",
      "data": "用户可选"},
     {"id": "E6", "name": "重复文献（DOI/标题）", "trigger": "解析",
      "message": "疑似重复：<标题>，请选择保留哪版", "recovery": "在解析确认页取消勾选重复项",
@@ -589,7 +590,9 @@ def _env_key():
 
 def _legacy_key_read():
     try:
-        with open(KEY_FILE, "r", encoding="utf-8") as f:
+        # utf-8-sig 兼容 Windows 记事本保存的「带 BOM」文本：若用 utf-8 读取，
+        # Key 会带上 \ufeff 前缀，看似已配置、调用 DeepSeek 却始终 401 / E10。
+        with open(KEY_FILE, "r", encoding="utf-8-sig") as f:
             return f.read().strip()
     except OSError:
         return ""
@@ -4082,13 +4085,21 @@ class AppHandler(BaseHTTPRequestHandler):
                 })
             file_hash = h.hexdigest()
             for fid, frec in files.items():
-                if frec.get("hash") == file_hash:
-                    return self._send_json(200, {
-                        "ok": True, "skipped": True, "code": "E5",
-                        "message": "《%s》与已上传文件《%s》重复，已跳过。"
-                                   % (name, frec.get("name")),
-                        "file": {"name": name, "size": size},
-                    })
+                if frec.get("hash") != file_hash:
+                    continue
+                # 索引里可能残留「幽灵记录」：uploads/ 里的 PDF 已被移除或容器重启后
+                # 被清空，但 data/uploads.json 仍留着 hash。若不加校验就判 E5，
+                # 用户重新上传同名同内容的文件会被全部误判为「与已上传文件重复」，
+                # 且旧记录指向的文件并不存在，后续解析必然报 E8「文件不存在」。
+                # 因此只与「磁盘上确实存在」的旧文件比对；幽灵记录让新上传覆盖自愈。
+                if not os.path.isfile(frec.get("path") or ""):
+                    continue
+                return self._send_json(200, {
+                    "ok": True, "skipped": True, "code": "E5",
+                    "message": "《%s》与已上传文件《%s》重复，已跳过。"
+                               % (name, frec.get("name")),
+                    "file": {"name": name, "size": size},
+                })
             safe = safe_filename(name)
             stored = file_hash[:8] + "_" + safe
             final_path = os.path.join(UPLOAD_DIR, stored)
