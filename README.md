@@ -2,7 +2,7 @@
 
 本地可运行的「文献 → 证据 → 缺口 → 选题 → 研究设计 → 报告」MVP。依据 `04-PRD.md` v0.3 的 **P0 T1–T15** 实现；P1 功能只保留「P1 规划中」占位，不做假功能。
 
-- 架构：Python 3 标准库 `http.server` + 单页前端（`index.html`），仅监听 `127.0.0.1:8000`，零第三方依赖。
+- 架构：Python 3 标准库 `http.server` + 单页前端（`index.html`），本地默认仅监听 `127.0.0.1:8000`，零第三方依赖；支持通过环境变量部署到云端（见「一、2 启动」）。
 - LLM：DeepSeek（OpenAI 兼容 `https://api.deepseek.com/chat/completions`，`urllib` 直连，不引 SDK）。
 - PDF 解析：系统命令 `pdftotext`（poppler，按页抽取）。扫描版/无文本层按 PRD E4 标注跳过；公式、表格与图片内容不保证解析。
 - Key 存储（PRD §6.6）：Windows 凭据管理器（stdlib ctypes）；不可用时 AES-256-CTR+HMAC 加密本地文件（密钥由机器标识 PBKDF2 派生）；`key.txt` 仅作旧格式一次性导入通道。
@@ -48,7 +48,13 @@ python server.py
 http://127.0.0.1:8000
 ```
 
-服务只接受 `Host` 为 `127.0.0.1` / `localhost` 的请求。停止服务按 `Ctrl+C`。
+本地模式下服务只接受 `Host` 为 `127.0.0.1` / `localhost` 的请求。停止服务按 `Ctrl+C`。
+
+**云端部署（可选）**：`server.py` 会读取环境变量。平台注入 `PORT` 时自动绑定
+`0.0.0.0:$PORT` 并放开 Host 白名单；也可用 `HOST` 显式指定绑定地址、用
+`GAP_PUBLIC=1` 强制放开白名单。不设置任何环境变量时，行为与本地版完全一致。
+云端为公开环境，请勿配置 DeepSeek Key、勿上传敏感文献；演示模式读取仓库内
+`demo_result.json`，无需 Key 与网络。
 
 ### 3. 配置 DeepSeek Key
 
