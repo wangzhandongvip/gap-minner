@@ -2,7 +2,7 @@
 
 本地可运行的「文献 → 证据 → 缺口 → 选题 → 研究设计 → 报告」MVP。依据 `04-PRD.md` v0.3 的 **P0 T1–T15** 实现；P1 功能只保留「P1 规划中」占位，不做假功能。
 
-- 架构：Python 3 标准库 `http.server` + 单页前端（`index.html`），本地默认仅监听 `127.0.0.1:8000`；业务逻辑零第三方依赖，PDF 解析依赖 `pypdf` / `fontTools`；支持通过环境变量部署到云端（见「一、2 启动」）。
+- 架构：Python 3 标准库 `http.server` + 单页前端（`index.html`），本地默认仅监听 `127.0.0.1:8000`；业务逻辑零第三方依赖，PDF 解析用的 `pypdf` 已内置于 `pypdf/` 随仓库分发；支持通过环境变量部署到云端（见「一、2 启动」）。
 - LLM：DeepSeek（OpenAI 兼容 `https://api.deepseek.com/chat/completions`，`urllib` 直连，不引 SDK）。
 - PDF 解析：优先系统命令 `pdftotext`（poppler，按页抽取）；**未安装 poppler 时自动回退纯 Python 的 `pypdf`**，按页抽取并以 `\f` 分隔，输出格式与 `pdftotext` 对齐。因此 Windows / Linux / Codespaces 均无需安装系统工具即可解析。扫描版/无文本层按 PRD E4 标注跳过；公式、表格与图片内容不保证解析。
 - Key 存储（PRD §6.6）：Windows 凭据管理器（stdlib ctypes）；不可用时 AES-256-CTR+HMAC 加密本地文件（密钥由机器标识 PBKDF2 派生）；`key.txt` 仅作旧格式一次性导入通道。
@@ -16,18 +16,14 @@
 
 - Windows 11（亦可在其他桌面系统运行，但本项目只在 Windows 11 验证目标内）。
 - Python 3.10+（本机为 3.15.2），业务逻辑只用标准库。
-- 安装 PDF 解析依赖（一次性）：
-
-```bash
-pip install -r requirements.txt
-```
+- **PDF 解析无需安装任何依赖**：`pypdf`（BSD-3-Clause，许可证见 `pypdf/LICENSE`）已内置在项目根目录，Windows / Codespaces / 直接 clone 后开箱即用。可选增强：`pip install -r requirements.txt`（仅当内置目录缺失或想装系统级 poppler 时才需要）。
 
 - PDF 解析二选一，**程序自动选择，无需手动配置**：
   1. 优先 `pdftotext`（poppler）。可用 `pdftotext -v` 检查；Windows 下也会自动探测
      `C:\Program Files\poppler\Library\bin\pdftotext.exe` 等常见位置。
-  2. 找不到时自动回退 `pypdf`（纯 Python），适合 Codespaces、无管理员权限的机器。
+  2. 找不到时自动回退内置的 `pypdf/`（纯 Python），适合 Codespaces、无管理员权限的机器。
   另外 `find_pdftotext()` 不再缓存「查不到」的结果，运行中装上 poppler 后无需重启即可生效。
-- 若两者都缺失，解析会报 E8 并提示 `pip install pypdf`。
+- 排障提示：若仍报 E8，错误信息会打印**当前运行解释器的完整路径**，请确认依赖装在这个解释器上（本机曾出现 WorkBuddy 内置 Python 3.13 与 `C:\Python315` 3.15 并存、包装错环境的情况）。
 
 - 浏览器：Chrome / Edge 最新稳定版，桌面分辨率 1280×900 以上。
 

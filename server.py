@@ -1573,13 +1573,26 @@ def find_pdftotext():
 
 
 def _extract_text_pypdf(path):
-    """无 poppler 时的纯 Python 兜底：按页抽取并以 \\f 分隔，输出与 pdftotext 对齐。"""
+    """无 poppler 时的纯 Python 兜底：按页抽取并以 \\f 分隔，输出与 pdftotext 对齐。
+
+    pypdf 已内置于项目根目录 pypdf/（随仓库分发，BSD-3-Clause），
+    Windows / Codespaces / 直接 clone 后无需 pip install 即可解析 PDF。
+    显式把 BASE_DIR 放进 sys.path，避免「包装到了另一个 Python 解释器」。
+    """
+    if BASE_DIR not in sys.path:
+        sys.path.insert(0, BASE_DIR)
     try:
         from pypdf import PdfReader
-    except ImportError:
+    except ImportError as exc:
         raise RuntimeError(
-            "未找到 pdftotext，且未安装 pypdf。请安装 poppler 并加入 PATH，"
-            "或执行 pip install pypdf。")
+            "未找到 pdftotext，且 pypdf 不可用（%s）。请确认项目根目录的 pypdf/ 存在，"
+            "或用当前运行的解释器安装：\"%s\" -m pip install pypdf"
+            % (str(exc)[:80], sys.executable))
+    try:
+        import logging
+        logging.getLogger("pypdf").setLevel(logging.ERROR)  # 屏蔽 CFF 字体编码告警
+    except Exception:
+        pass
     try:
         reader = PdfReader(path)
         if reader.is_encrypted:
