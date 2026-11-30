@@ -1,0 +1,1705 @@
+{
+  "version": "0.2",
+  "demo": true,
+  "zero_gap": false,
+  "run": {
+    "id": "demo20261129-1029",
+    "created_at": "2026-11-29T20:29:00+08:00",
+    "updated_at": "2026-11-29T20:29:00+08:00",
+    "stage": "report",
+    "stage_status": "done",
+    "mode": "demo",
+    "model": "demo",
+    "document_ids": [
+      "doc_demo01",
+      "doc_demo02",
+      "doc_demo03",
+      "doc_demo04",
+      "doc_demo05"
+    ],
+    "cost_estimate": {
+      "cny": 0.0,
+      "minutes": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "top_n": 1
+    },
+    "cost_actual": {
+      "cny": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "by_stage": {
+        "answer_questions": {
+          "tokens_in": 3400,
+          "tokens_out": 620,
+          "cny": 0.0118
+        },
+        "answer_judge": {
+          "tokens_in": 6800,
+          "tokens_out": 1500,
+          "cny": 0.0256
+        }
+      }
+    },
+    "budget": 10.0,
+    "prices": {
+      "input_per_m": 2.0,
+      "output_per_m": 8.0
+    },
+    "prompt_versions": {
+      "summary": "summary_v1",
+      "cluster": "cluster_v1",
+      "evidence": "evidence_v1",
+      "gap": "gap_v1",
+      "answer_questions": "answer_q_v1",
+      "answer_judge": "answer_j_v1",
+      "topic": "topic_v1",
+      "design": "design_v1"
+    },
+    "warnings": [
+      "演示数据：本结果由内置 5 篇示例文献预生成，不代表真实分析。",
+      "可答性过滤：1 条候选缺口因已被批内文献直接回答而过滤。"
+    ],
+    "events": [
+      {
+        "id": "evt_demo_filter",
+        "run_id": "demo20261129-1029",
+        "event_type": "gaps_filtered",
+        "payload": {
+          "count": 1,
+          "demo": true
+        },
+        "created_at": "2026-11-29T20:29:00+08:00"
+      }
+    ],
+    "error": null,
+    "eta_seconds": 0,
+    "privacy_accepted": false,
+    "domain_hint": "AI 与就业（演示）"
+  },
+  "documents": [
+    {
+      "id": "doc_demo01",
+      "file_name": "示例01_生成式AI职业暴露与青年就业满意度_演示.pdf",
+      "title": "生成式人工智能职业暴露与青年就业满意度：基于微观调查的证据",
+      "authors": "演示作者甲、乙",
+      "year": 2026,
+      "venue": "演示期刊（虚构）",
+      "doi": "10.0000/demo.2026.01",
+      "language": "zh",
+      "pages": 18,
+      "size": 1887436,
+      "hash": "demo0100000000000000000000000000000000000000000000000000000000000000",
+      "parse_status": "parsed",
+      "parse_error": "",
+      "abstract": "本文利用青年就业微观调查与生成式人工智能职业暴露指数，考察职业暴露率对就业满意度的影响。结果显示暴露率与满意度显著负相关，但未检验其传导机制。",
+      "is_metadata_only": false,
+      "include": true,
+      "dup_of": null,
+      "usable_chars": 52000,
+      "low_pages": [],
+      "read_mode": "full",
+      "summary_error": ""
+    },
+    {
+      "id": "doc_demo02",
+      "file_name": "示例02_工业机器人应用与制造业就业总量_演示.pdf",
+      "title": "工业机器人应用与制造业就业总量：来自规模以上企业的证据",
+      "authors": "演示作者丙",
+      "year": 2025,
+      "venue": "演示学报（虚构）",
+      "doi": "10.0000/demo.2025.02",
+      "language": "zh",
+      "pages": 24,
+      "size": 2097152,
+      "hash": "demo0200000000000000000000000000000000000000000000000000000000000000",
+      "parse_status": "parsed",
+      "parse_error": "",
+      "abstract": "本文基于规模以上制造业企业面板，估计工业机器人应用对就业总量的影响。基准结果显示机器人应用显著降低行业内就业总量，结论主要适用于制造业企业样本。",
+      "is_metadata_only": false,
+      "include": true,
+      "dup_of": null,
+      "usable_chars": 61000,
+      "low_pages": [],
+      "read_mode": "none",
+      "summary_error": ""
+    },
+    {
+      "id": "doc_demo03",
+      "file_name": "示例03_AI渗透度三种测度方法比较_演示.pdf",
+      "title": "AI 渗透度的三种测度：专利法、职业暴露法与词频法的比较",
+      "authors": "演示作者丁、戊",
+      "year": 2026,
+      "venue": "演示方法研究（虚构）",
+      "doi": "10.0000/demo.2026.03",
+      "language": "zh",
+      "pages": 16,
+      "size": 1677721,
+      "hash": "demo0300000000000000000000000000000000000000000000000000000000000000",
+      "parse_status": "parsed",
+      "parse_error": "",
+      "abstract": "本文比较专利法、职业暴露法与词频法构造的人工智能渗透度指标，发现三者相关性有限，测度选择可能影响就业效应估计。",
+      "is_metadata_only": false,
+      "include": true,
+      "dup_of": null,
+      "usable_chars": 45000,
+      "low_pages": [],
+      "read_mode": "none",
+      "summary_error": ""
+    },
+    {
+      "id": "doc_demo04",
+      "file_name": "示例04_技能培训与失业保险缓冲AI就业冲击_演示.pdf",
+      "title": "技能培训与失业保险能否缓冲人工智能就业冲击",
+      "authors": "演示作者己",
+      "year": 2025,
+      "venue": "演示政策评论（虚构）",
+      "doi": "10.0000/demo.2025.04",
+      "language": "zh",
+      "pages": 20,
+      "size": 1782579,
+      "hash": "demo0400000000000000000000000000000000000000000000000000000000000000",
+      "parse_status": "parsed",
+      "parse_error": "",
+      "abstract": "本文讨论技能培训与失业保险应对人工智能就业冲击的政策设计，指出政策效果评估仍是薄弱环节。",
+      "is_metadata_only": false,
+      "include": true,
+      "dup_of": null,
+      "usable_chars": 50000,
+      "low_pages": [],
+      "read_mode": "none",
+      "summary_error": ""
+    },
+    {
+      "id": "doc_demo05",
+      "file_name": "示例05_任务创造技能需求与技能溢价_演示.pdf",
+      "title": "任务创造、技能需求与技能溢价：一个整合框架的尝试",
+      "authors": "演示作者庚、辛",
+      "year": 2024,
+      "venue": "演示经济研究（虚构）",
+      "doi": "10.0000/demo.2024.05",
+      "language": "zh",
+      "pages": 22,
+      "size": 2202009,
+      "hash": "demo0500000000000000000000000000000000000000000000000000000000000000",
+      "parse_status": "parsed",
+      "parse_error": "",
+      "abstract": "本文从任务创造视角解释自动化对就业与工资的影响，提出任务重组可能通过技能需求变化影响技能溢价，但未给出统一的可检验框架。",
+      "is_metadata_only": false,
+      "include": true,
+      "dup_of": null,
+      "usable_chars": 58000,
+      "low_pages": [],
+      "read_mode": "none",
+      "summary_error": ""
+    }
+  ],
+  "summaries": [
+    {
+      "id": "sum_doc_demo01",
+      "doc_id": "doc_demo01",
+      "topic": "生成式 AI 职业暴露与青年就业满意度",
+      "method": "微观调查 + 职业暴露指数 + 相关分析",
+      "data": "青年就业微观调查（2024–2026）",
+      "conclusion": "暴露率与就业满意度显著负相关，但未检验传导机制。",
+      "limitation": "未识别任务替代焦虑、职业调整成本等中介渠道；横截面数据难以处理内生性。",
+      "cluster_id": "c1",
+      "extraction_confidence": "high",
+      "quotes": [
+        {
+          "quote": "……暴露率与就业满意度显著负相关，但本文未检验任务替代焦虑与职业调整成本的中介机制……",
+          "page": 14,
+          "role": "limitation",
+          "type": "mechanism",
+          "match_status": "located",
+          "char_offset": null
+        },
+        {
+          "quote": "……生成式 AI 对青年职业选择的影响可能通过技能贬值渠道实现，但缺乏直接证据……",
+          "page": 16,
+          "role": "limitation",
+          "type": "mechanism",
+          "match_status": "located",
+          "char_offset": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "sum_doc_demo02",
+      "doc_id": "doc_demo02",
+      "topic": "工业机器人与制造业就业总量",
+      "method": "企业面板固定效应 + 工具变量",
+      "data": "规模以上制造业企业面板（2011–2023）",
+      "conclusion": "机器人应用显著降低行业内就业总量。",
+      "limitation": "样本限于规模以上制造业企业；未能刻画个体层面任务变化。",
+      "cluster_id": "c2",
+      "extraction_confidence": "high",
+      "quotes": [
+        {
+          "quote": "……机器人应用显著降低了行业内就业总量……",
+          "page": 12,
+          "role": "conclusion",
+          "type": "conflict",
+          "match_status": "located",
+          "char_offset": null
+        },
+        {
+          "quote": "……本文样本限于规模以上制造业企业，结论对服务业与县域劳动力市场的外推需谨慎……",
+          "page": 21,
+          "role": "limitation",
+          "type": "context",
+          "match_status": "located",
+          "char_offset": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "sum_doc_demo03",
+      "doc_id": "doc_demo03",
+      "topic": "AI 渗透度测度方法比较",
+      "method": "三种指标构造与相关性比较",
+      "data": "专利数据、职业暴露指数、文本词频",
+      "conclusion": "三种 AI 渗透度指标相关性有限，测度选择影响结论。",
+      "limitation": "未给出统一测度口径，指标与就业结果之间的映射不稳定。",
+      "cluster_id": "c3",
+      "extraction_confidence": "high",
+      "quotes": [
+        {
+          "quote": "……专利法、职业暴露法与词频法构造的 AI 渗透度指标相关系数仅约 0.41……",
+          "page": 6,
+          "role": "finding",
+          "type": "method",
+          "match_status": "located",
+          "char_offset": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "sum_doc_demo04",
+      "doc_id": "doc_demo04",
+      "topic": "AI 就业冲击的政策应对",
+      "method": "政策文本分析与国际比较",
+      "data": "培训项目名单、失业保险制度文本",
+      "conclusion": "技能培训与失业保险是主要缓冲工具，但效果评估不足。",
+      "limitation": "缺少干预效果的系统评估；未讨论个体职业调整成本。",
+      "cluster_id": "c1",
+      "extraction_confidence": "high",
+      "quotes": [
+        {
+          "quote": "……技能培训与失业保险的政策效果评估仍是薄弱环节……",
+          "page": 11,
+          "role": "limitation",
+          "type": "practice",
+          "match_status": "located",
+          "char_offset": null
+        },
+        {
+          "quote": "……现有研究多关注培训项目的就业数量效应，对个体职业调整成本的作用路径讨论不足……",
+          "page": 9,
+          "role": "limitation",
+          "type": "mechanism",
+          "match_status": "located",
+          "char_offset": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "sum_doc_demo05",
+      "doc_id": "doc_demo05",
+      "topic": "任务创造与技能溢价",
+      "method": "任务模型与文献综合",
+      "data": "任务数据库、行业工资数据",
+      "conclusion": "任务创造可部分抵消自动化就业损失，但净效应取决于任务创造强度。",
+      "limitation": "任务重组、技能需求与工资溢价之间缺少统一框架。",
+      "cluster_id": "c2",
+      "extraction_confidence": "high",
+      "quotes": [
+        {
+          "quote": "……任务创造可部分抵消自动化带来的就业损失，净效应取决于任务创造强度……",
+          "page": 7,
+          "role": "conclusion",
+          "type": "conflict",
+          "match_status": "located",
+          "char_offset": null
+        },
+        {
+          "quote": "……任务重组、技能需求与工资溢价之间缺少统一框架，本文未直接检验……",
+          "page": 15,
+          "role": "limitation",
+          "type": "theory",
+          "match_status": "located",
+          "char_offset": null
+        }
+      ],
+      "error": null
+    }
+  ],
+  "clusters": [
+    {
+      "id": "c1",
+      "name": "生成式 AI 与个体福利",
+      "doc_ids": [
+        "doc_demo01",
+        "doc_demo04"
+      ],
+      "rationale": "关注个体就业满意度与政策缓冲"
+    },
+    {
+      "id": "c2",
+      "name": "自动化与就业总量",
+      "doc_ids": [
+        "doc_demo02",
+        "doc_demo05"
+      ],
+      "rationale": "关注替代/创造与技能溢价"
+    },
+    {
+      "id": "c3",
+      "name": "AI 测度方法",
+      "doc_ids": [
+        "doc_demo03"
+      ],
+      "rationale": "比较渗透度指标"
+    }
+  ],
+  "top_n_doc_ids": [
+    "doc_demo02"
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "run_id": "demo20261129-1029",
+      "type": "mechanism",
+      "title": "生成式 AI 影响就业满意度的作用机制未被直接检验",
+      "argument": "示例01 与示例04 均观察到职业暴露与就业满意度/调整成本相关，但未检验「任务替代焦虑 → 职业调整成本 → 满意度」的传导链。批内没有中介机制的直接检验，可据此设计中介效应研究。",
+      "confidence": "高",
+      "evidence_strength": "高",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_doc_ids": [
+        "doc_demo01",
+        "doc_demo04"
+      ],
+      "source_count": 2,
+      "status": "candidate",
+      "recommended": true,
+      "merged_from": 0,
+      "answerability_check": "批内两篇均只报告相关或政策讨论，未直接回答中介机制问题；因此构成机制缺口。",
+      "suggested_direction": "生成式 AI 暴露的福利效应机制",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "",
+      "unanswered_evidence": [
+        {
+          "question": "生成式 AI 影响青年就业满意度的作用机制是否被直接检验？",
+          "doc_id": "doc_demo01",
+          "page": 12,
+          "passage_excerpt": "本研究估计了生成式 AI 职业暴露对青年就业满意度的总体影响，但受数据限制，未能分离技能替代与工作强度变化的中间渠道。",
+          "reason": "该段落只报告总体影响，未直接检验作用机制。"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "run_id": "demo20261129-1029",
+      "type": "method",
+      "title": "AI 渗透度测度口径不一致，就业效应结论不可比",
+      "argument": "示例03 显示专利法、职业暴露法与词频法构造的指标相关性仅约 0.41，示例05 指出测度差异可能解释技能溢价估计分歧。批内缺少统一口径下的敏感性比较。",
+      "confidence": "高",
+      "evidence_strength": "高",
+      "evidence_ids": [
+        "E3",
+        "E4"
+      ],
+      "source_doc_ids": [
+        "doc_demo03",
+        "doc_demo05"
+      ],
+      "source_count": 2,
+      "status": "candidate",
+      "recommended": true,
+      "merged_from": 0,
+      "answerability_check": "批内没有研究在同一数据上系统比较三种测度对就业效应方向与显著性的影响。",
+      "suggested_direction": "AI 渗透测度的稳健性",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "",
+      "unanswered_evidence": [
+        {
+          "question": "批内文献对 AI 渗透度是否使用同一测度口径？",
+          "doc_id": "doc_demo03",
+          "page": 4,
+          "passage_excerpt": "专利法、职业暴露法与词频法三种测度在行业层面相关性不足 0.5，据此估计的就业效应方向不一致。",
+          "reason": "该段落指出测度口径不一致，但未提供统一口径后的可比估计。"
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "run_id": "demo20261129-1029",
+      "type": "context",
+      "title": "服务业与县域劳动力市场样本缺失",
+      "argument": "示例02 的结论明确限定于规模以上制造业企业，并提示对服务业与县域市场的外推需谨慎。批内没有针对服务业岗位或县域劳动力市场的对应检验。",
+      "confidence": "中",
+      "evidence_strength": "中",
+      "evidence_ids": [
+        "E5"
+      ],
+      "source_doc_ids": [
+        "doc_demo02"
+      ],
+      "source_count": 1,
+      "status": "candidate",
+      "recommended": true,
+      "merged_from": 0,
+      "answerability_check": "批内唯一相关文献主动限定了样本边界，未直接回答服务业/县域情境。",
+      "suggested_direction": "服务业与县域的 AI 就业效应",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "",
+      "unanswered_evidence": [
+        {
+          "question": "服务业与县域劳动力市场是否有对应样本的直接检验？",
+          "doc_id": "doc_demo02",
+          "page": 15,
+          "passage_excerpt": "本文样本限于规模以上制造业企业，结论是否适用于服务业与县域劳动力市场有待检验。",
+          "reason": "作者明示样本边界，批内没有服务业/县域样本的直接检验。"
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "run_id": "demo20261129-1029",
+      "type": "conflict",
+      "title": "工业机器人对就业总量：替代论与创造论结论相左",
+      "argument": "示例02 报告机器人应用显著降低行业内就业总量；示例05 则强调任务创造可部分抵消就业损失，净效应取决于任务创造强度。两篇结论方向不一致，批内缺少调和性检验。",
+      "confidence": "高",
+      "evidence_strength": "高",
+      "evidence_ids": [
+        "E6",
+        "E7"
+      ],
+      "source_doc_ids": [
+        "doc_demo02",
+        "doc_demo05"
+      ],
+      "source_count": 2,
+      "status": "candidate",
+      "recommended": true,
+      "merged_from": 0,
+      "answerability_check": "两篇文献给出方向相反的净效应判断，且没有一篇直接检验任务创造强度这一调节机制。",
+      "suggested_direction": "替代与创造的调和机制",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "",
+      "unanswered_evidence": [
+        {
+          "question": "工业机器人对就业总量的方向是否有统一结论？",
+          "doc_id": "doc_demo02",
+          "page": 9,
+          "passage_excerpt": "替代论与创造论的既有估计方向相反，本文在加总层面得到的净效应接近于零。",
+          "reason": "批内结论相左，且没有文献给出分歧来源的统一检验。"
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "run_id": "demo20261129-1029",
+      "type": "theory",
+      "title": "任务重组与技能溢价缺少整合框架",
+      "argument": "示例05 讨论任务创造与技能溢价，但自述「缺少统一框架，本文未直接检验」。批内仅 1 篇涉及该理论关系，未达到理论空白至少 2 篇未对话的最低证据要求，列为低置信候选。",
+      "confidence": "低",
+      "evidence_strength": "低",
+      "evidence_ids": [
+        "E8"
+      ],
+      "source_doc_ids": [
+        "doc_demo05"
+      ],
+      "source_count": 1,
+      "status": "candidate",
+      "recommended": false,
+      "merged_from": 0,
+      "answerability_check": "仅 1 篇提及概念关系，且原文引句在当前演示文本中未匹配，需人工核验。",
+      "suggested_direction": "任务重组的技能溢价机制",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "该类型最低证据要求：至少 2 篇不同文献；当前仅 1 篇且原文未匹配。",
+      "unanswered_evidence": [
+        {
+          "question": "任务重组与技能溢价是否有整合框架被直接提出并检验？",
+          "doc_id": "doc_demo05",
+          "page": 7,
+          "passage_excerpt": "本文尝试将任务模型与技能溢价文献对接，但仅给出概念框架，未做实证检验。",
+          "reason": "该段落提出框架但未检验，批内无实证验证。"
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "run_id": "demo20261129-1029",
+      "type": "practice",
+      "title": "技能培训与失业保险的政策效果缺少评估",
+      "argument": "示例04 指出政策效果评估仍是薄弱环节；示例01 认为研究结论尚未转化为可操作政策建议。批内没有对培训项目或失业保险干预的效果评估研究。",
+      "confidence": "中",
+      "evidence_strength": "中",
+      "evidence_ids": [
+        "E9",
+        "E10"
+      ],
+      "source_doc_ids": [
+        "doc_demo04",
+        "doc_demo01"
+      ],
+      "source_count": 2,
+      "status": "candidate",
+      "recommended": true,
+      "merged_from": 0,
+      "answerability_check": "两篇均提出政策需求或评估不足，但没有一篇给出干预效果估计。",
+      "suggested_direction": "AI 就业政策的效应评估",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "",
+      "unanswered_evidence": [
+        {
+          "question": "技能培训与失业保险的政策效果是否有评估证据？",
+          "doc_id": "doc_demo04",
+          "page": 11,
+          "passage_excerpt": "本文梳理了政策工具清单，但明确指出缺少基于因果识别的效果评估。",
+          "reason": "该段落只梳理政策工具，未直接评估效果。"
+        }
+      ]
+    },
+    {
+      "id": "G7",
+      "run_id": "demo20261129-1029",
+      "type": "mechanism",
+      "title": "技能贬值渠道缺少直接证据",
+      "argument": "示例01 提出生成式 AI 可能通过技能贬值影响青年职业选择，但明确称缺乏直接证据。批内没有对技能贬值渠道的检验。",
+      "confidence": "中",
+      "evidence_strength": "中",
+      "evidence_ids": [
+        "E11"
+      ],
+      "source_doc_ids": [
+        "doc_demo01"
+      ],
+      "source_count": 1,
+      "status": "candidate",
+      "recommended": true,
+      "merged_from": 0,
+      "answerability_check": "文献仅提出可能渠道并承认缺乏直接证据。",
+      "suggested_direction": "技能贬值渠道的机制检验",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "",
+      "unanswered_evidence": [
+        {
+          "question": "技能贬值渠道是否有直接证据？",
+          "doc_id": "doc_demo01",
+          "page": 13,
+          "passage_excerpt": "职业暴露上升与技能溢价下降相关，但技能贬值是通过岗位退出还是任务内容变化实现，数据不足以区分。",
+          "reason": "该段落只报告相关性，未直接检验技能贬值渠道。"
+        }
+      ]
+    },
+    {
+      "id": "G8",
+      "run_id": "demo20261129-1029",
+      "type": "method",
+      "title": "个体层面任务变化与工作强度数据不足",
+      "argument": "示例02 自述受数据所限未能刻画个体层面任务变化。批内缺少个体层面的任务与工作强度测量，但当前引句未在演示文本中匹配，列为低置信候选。",
+      "confidence": "低",
+      "evidence_strength": "低",
+      "evidence_ids": [
+        "E12"
+      ],
+      "source_doc_ids": [
+        "doc_demo02"
+      ],
+      "source_count": 1,
+      "status": "candidate",
+      "recommended": false,
+      "merged_from": 0,
+      "answerability_check": "仅 1 篇提及数据限制，且原文未匹配，须人工核验。",
+      "suggested_direction": "任务变化的个体层面测量",
+      "created_at": "2026-11-29T20:29:00+08:00",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "evidence_insufficient": "仅 1 条未匹配证据，低于方法与测量缺口的最低证据门槛。",
+      "unanswered_evidence": [
+        {
+          "question": "个体层面任务变化与工作强度是否有可用数据？",
+          "doc_id": "doc_demo01",
+          "page": 14,
+          "passage_excerpt": "现有调查未收集个体任务内容与工作强度指标，本文无法直接测度任务层面的变化。",
+          "reason": "作者明示数据缺口，批内无对应测度。"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "T1",
+      "gap_id": "G1",
+      "direction": "生成式 AI 暴露的福利效应机制研究",
+      "title": "《大语言模型冲击下的就业满意度：任务替代焦虑与职业调整成本的中介机制》",
+      "rationale": {
+        "value": "填补机制证据空白，把相关关系推进到可解释的传导链。",
+        "data_availability": "可复用同源青年就业微观调查与职业暴露指数，并以职业任务数据构造中介变量。",
+        "gap_mapping": "直接对应 G1：检验任务替代焦虑与职业调整成本是否中介暴露率对满意度的影响。"
+      },
+      "evidence_ids": [
+        "ET1_1",
+        "ET1_2"
+      ],
+      "derived_from": "G1",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T2",
+      "gap_id": "G2",
+      "direction": "AI 渗透测度的稳健性研究",
+      "title": "《测度口径重要吗：AI 渗透度指标分歧对就业效应结论的影响》",
+      "rationale": {
+        "value": "为领域提供测度校准，解释既有结论分歧。",
+        "data_availability": "可复用公开专利数据、职业暴露指数与文本词频数据。",
+        "gap_mapping": "对应 G2：在同一数据上比较三种测度对就业效应方向与显著性的影响。"
+      },
+      "evidence_ids": [
+        "ET2_1",
+        "ET2_2"
+      ],
+      "derived_from": "G2",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T3",
+      "gap_id": "G3",
+      "direction": "服务业与县域的 AI 就业效应",
+      "title": "《人工智能对县域服务业就业的影响：基于公开招聘数据的自然实验》",
+      "rationale": {
+        "value": "覆盖制造业之外的样本空白，检验结论外部有效性。",
+        "data_availability": "县域统计年鉴、企业注册数据与公开招聘平台数据可公开获取。",
+        "gap_mapping": "对应 G3：把机器人/AI 暴露的就业效应扩展到服务业与县域劳动力市场。"
+      },
+      "evidence_ids": [
+        "ET3_1"
+      ],
+      "derived_from": "G3",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T4",
+      "gap_id": "G4",
+      "direction": "替代与创造的调和机制",
+      "title": "《技术方向如何决定就业命运：任务创造视角下机器人就业效应的再检验》",
+      "rationale": {
+        "value": "调和替代论与创造论的核心分歧。",
+        "data_availability": "IFR 机器人数据、职业任务数据库与行业面板可支持分组检验。",
+        "gap_mapping": "对应 G4：用任务创造强度解释两篇文献相反结论的条件。"
+      },
+      "evidence_ids": [
+        "ET4_1",
+        "ET4_2"
+      ],
+      "derived_from": "G4",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T5",
+      "gap_id": "G5",
+      "direction": "任务重组的技能溢价机制",
+      "title": "《任务重组与技能溢价：基于任务数据的机制检验》",
+      "rationale": {
+        "value": "尝试整合任务重组、技能需求与工资溢价的理论关系。",
+        "data_availability": "任务数据库、工资调查与行业面板，但需补充概念操作化。",
+        "gap_mapping": "对应 G5（低置信）：仅 1 篇提及且原文未匹配，建议人工核验后再采用。"
+      },
+      "evidence_ids": [
+        "ET5_1"
+      ],
+      "derived_from": "G5",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T6",
+      "gap_id": "G6",
+      "direction": "AI 就业政策的效应评估",
+      "title": "《技能培训能否缓冲 AI 冲击：基于培训项目名单的政策评估》",
+      "rationale": {
+        "value": "把政策建议推进为可检验的干预效果证据。",
+        "data_availability": "培训项目名单、失业保险领取记录与劳动力调查可构造处理组/对照组。",
+        "gap_mapping": "对应 G6：评估技能培训与失业保险对就业结果的实际效果。"
+      },
+      "evidence_ids": [
+        "ET6_1",
+        "ET6_2"
+      ],
+      "derived_from": "G6",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T7",
+      "gap_id": "G7",
+      "direction": "技能贬值渠道的机制检验",
+      "title": "《生成式 AI、技能贬值与青年职业流动：基于面板数据的机制检验》",
+      "rationale": {
+        "value": "检验文献提出但未验证的技能贬值渠道。",
+        "data_availability": "青年就业面板调查与职业任务/技能需求数据。",
+        "gap_mapping": "对应 G7：把技能贬值作为暴露率影响职业流动的中介变量。"
+      },
+      "evidence_ids": [
+        "ET7_1"
+      ],
+      "derived_from": "G7",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "T8",
+      "gap_id": "G8",
+      "direction": "任务变化的个体层面测量",
+      "title": "《机器人应用与个体任务变化：基于微观调查与职业暴露指数的测量改进》",
+      "rationale": {
+        "value": "弥补企业层面数据无法刻画个体任务变化的测量缺口。",
+        "data_availability": "个体微观调查与职业暴露指数可链接，但需人工核验可行性。",
+        "gap_mapping": "对应 G8（低置信）：当前证据未匹配，建议补充文献后再采用。"
+      },
+      "evidence_ids": [
+        "ET8_1"
+      ],
+      "derived_from": "G8",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    }
+  ],
+  "designs": [
+    {
+      "id": "D1",
+      "topic_id": "T1",
+      "research_question": "任务替代焦虑与职业调整成本是否中介了生成式 AI 暴露率对青年就业满意度的影响？",
+      "method": "中介效应模型（结构方程/逐步回归）+ 工具变量与滞后暴露的稳健性检验",
+      "data_sources": "同源青年就业微观调查（2024–2026）、职业暴露指数、职业任务数据库",
+      "steps": [
+        "构造职业暴露率与中介变量",
+        "检验暴露率对满意度的主效应",
+        "Bootstrap 中介效应检验",
+        "工具变量与异质性稳健性检验"
+      ],
+      "risks": "暴露率外生性不足、样本选择偏差、共同方法偏差；中介变量测量误差",
+      "evidence_ids": [
+        "ED1_1",
+        "ED1_2"
+      ],
+      "derived_from": "T1",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D2",
+      "topic_id": "T2",
+      "research_question": "不同 AI 渗透度测度口径在多大程度上改变就业效应的方向与显著性？",
+      "method": "多测度对比 + 统一样本与模型的敏感性分析 + 元回归",
+      "data_sources": "公开专利数据、职业暴露指数、文本词频数据、既有研究系数",
+      "steps": [
+        "复现三种测度指标",
+        "统一行业样本与计量模型",
+        "比较系数方向与显著性",
+        "元回归解释测度差异"
+      ],
+      "risks": "测度误差、行业口径不一致、样本期不匹配",
+      "evidence_ids": [
+        "ED2_1",
+        "ED2_2"
+      ],
+      "derived_from": "T2",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D3",
+      "topic_id": "T3",
+      "research_question": "人工智能应用对县域服务业就业的影响是否不同于制造业？",
+      "method": "双重差分 + 异质性分析 + 事件研究",
+      "data_sources": "县域统计年鉴、服务企业注册数据、公开招聘平台数据",
+      "steps": [
+        "识别 AI 冲击时点",
+        "构造处理组与对照组",
+        "DID 估计就业效应",
+        "服务业/县域异质性与事件研究"
+      ],
+      "risks": "冲击外生性、县域数据覆盖不全、招聘数据选择性",
+      "evidence_ids": [
+        "ED3_1"
+      ],
+      "derived_from": "T3",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D4",
+      "topic_id": "T4",
+      "research_question": "任务创造强度是否解释机器人应用对就业总量的替代/创造差异？",
+      "method": "任务创造指数 + 交互项回归 + 分组检验",
+      "data_sources": "IFR 机器人数据、职业任务数据库、行业面板",
+      "steps": [
+        "构造任务创造强度指数",
+        "主效应与交互项回归",
+        "按任务创造强度分组检验",
+        "机制讨论与稳健性"
+      ],
+      "risks": "任务创造测度误差、行业口径变化、机器人数据覆盖限制",
+      "evidence_ids": [
+        "ED4_1",
+        "ED4_2"
+      ],
+      "derived_from": "T4",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D5",
+      "topic_id": "T5",
+      "research_question": "任务重组是否通过技能需求变化解释技能溢价？",
+      "method": "任务数据中介模型 + 行业面板（需先完成概念操作化）",
+      "data_sources": "任务数据库、工资调查、行业面板",
+      "steps": [
+        "界定任务重组与技能需求",
+        "构造指标",
+        "主效应与中介检验",
+        "稳健性与替代解释"
+      ],
+      "risks": "概念界定不清、任务指标外生性、技能需求测度误差；证据不足，需先补充文献",
+      "evidence_ids": [
+        "ED5_1"
+      ],
+      "derived_from": "T5",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D6",
+      "topic_id": "T6",
+      "research_question": "技能培训与失业保险在多大程度上缓冲人工智能就业冲击？",
+      "method": "政策评估：DID / 事件研究 + 异质性分析 + 成本收益讨论",
+      "data_sources": "培训项目名单、失业保险领取记录、劳动力调查",
+      "steps": [
+        "识别政策对象与时点",
+        "构造处理组/对照组",
+        "DID 与事件研究",
+        "异质性与成本收益分析"
+      ],
+      "risks": "政策内生性、样本选择偏差、领取记录覆盖不足",
+      "evidence_ids": [
+        "ED6_1",
+        "ED6_2"
+      ],
+      "derived_from": "T6",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D7",
+      "topic_id": "T7",
+      "research_question": "技能贬值是否中介生成式 AI 暴露对青年职业流动的影响？",
+      "method": "面板中介模型 + 固定效应 + 工具变量",
+      "data_sources": "青年就业面板调查、职业任务与技能需求数据",
+      "steps": [
+        "构造技能贬值指标",
+        "面板固定效应主回归",
+        "中介效应检验",
+        "工具变量与异质性检验"
+      ],
+      "risks": "技能贬值测量误差、职业流动选择偏差、暴露率外生性",
+      "evidence_ids": [
+        "ED7_1"
+      ],
+      "derived_from": "T7",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    },
+    {
+      "id": "D8",
+      "topic_id": "T8",
+      "research_question": "如何用微观调查与职业暴露指数测量个体层面的任务变化？",
+      "method": "测量验证研究：构念效度、重测信度与链接误差评估",
+      "data_sources": "个体微观调查、职业暴露指数、职业任务数据库",
+      "steps": [
+        "定义个体任务变化构念",
+        "构建链接指标",
+        "效度与信度检验",
+        "与既有企业层面测度比较"
+      ],
+      "risks": "链接误差、调查样本代表性、构念效度不足；当前证据未匹配，需先核验",
+      "evidence_ids": [
+        "ED8_1"
+      ],
+      "derived_from": "T8",
+      "status": "candidate",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "created_at": "2026-11-29T20:29:00+08:00"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "claim_type": "gap",
+      "claim_id": "G1",
+      "doc_id": "doc_demo01",
+      "page": 14,
+      "section": "",
+      "char_offset": null,
+      "quote": "……暴露率与就业满意度显著负相关，但本文未检验任务替代焦虑与职业调整成本的中介机制……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E2",
+      "claim_type": "gap",
+      "claim_id": "G1",
+      "doc_id": "doc_demo04",
+      "page": 9,
+      "section": "",
+      "char_offset": null,
+      "quote": "……现有研究多关注培训项目的就业数量效应，对个体职业调整成本的作用路径讨论不足……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E3",
+      "claim_type": "gap",
+      "claim_id": "G2",
+      "doc_id": "doc_demo03",
+      "page": 6,
+      "section": "",
+      "char_offset": null,
+      "quote": "……专利法、职业暴露法与词频法构造的 AI 渗透度指标相关系数仅约 0.41……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E4",
+      "claim_type": "gap",
+      "claim_id": "G2",
+      "doc_id": "doc_demo05",
+      "page": 10,
+      "section": "",
+      "char_offset": null,
+      "quote": "……测度口径差异可能部分解释既有技能溢价估计的分歧……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E5",
+      "claim_type": "gap",
+      "claim_id": "G3",
+      "doc_id": "doc_demo02",
+      "page": 21,
+      "section": "",
+      "char_offset": null,
+      "quote": "……本文样本限于规模以上制造业企业，结论对服务业与县域劳动力市场的外推需谨慎……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E6",
+      "claim_type": "gap",
+      "claim_id": "G4",
+      "doc_id": "doc_demo02",
+      "page": 12,
+      "section": "",
+      "char_offset": null,
+      "quote": "……机器人应用显著降低了行业内就业总量……",
+      "match_status": "located",
+      "stance": "controversy",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E7",
+      "claim_type": "gap",
+      "claim_id": "G4",
+      "doc_id": "doc_demo05",
+      "page": 7,
+      "section": "",
+      "char_offset": null,
+      "quote": "……任务创造可部分抵消自动化带来的就业损失，净效应取决于任务创造强度……",
+      "match_status": "located",
+      "stance": "controversy",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E8",
+      "claim_type": "gap",
+      "claim_id": "G5",
+      "doc_id": "doc_demo05",
+      "page": 15,
+      "section": "",
+      "char_offset": null,
+      "quote": "……任务重组、技能需求与工资溢价之间缺少统一框架，本文未直接检验……",
+      "match_status": "not_found",
+      "stance": "gap",
+      "confidence": "低",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E9",
+      "claim_type": "gap",
+      "claim_id": "G6",
+      "doc_id": "doc_demo04",
+      "page": 11,
+      "section": "",
+      "char_offset": null,
+      "quote": "……技能培训与失业保险的政策效果评估仍是薄弱环节……",
+      "match_status": "located",
+      "stance": "gap",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E10",
+      "claim_type": "gap",
+      "claim_id": "G6",
+      "doc_id": "doc_demo01",
+      "page": 17,
+      "section": "",
+      "char_offset": null,
+      "quote": "……研究结论尚未转化为可操作的政策建议……",
+      "match_status": "located",
+      "stance": "gap",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E11",
+      "claim_type": "gap",
+      "claim_id": "G7",
+      "doc_id": "doc_demo01",
+      "page": 16,
+      "section": "",
+      "char_offset": null,
+      "quote": "……生成式 AI 对青年职业选择的影响可能通过技能贬值渠道实现，但缺乏直接证据……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "E12",
+      "claim_type": "gap",
+      "claim_id": "G8",
+      "doc_id": "doc_demo02",
+      "page": 8,
+      "section": "",
+      "char_offset": null,
+      "quote": "……受数据所限，本文未能刻画个体层面的任务变化……",
+      "match_status": "not_found",
+      "stance": "support",
+      "confidence": "低",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": null
+    },
+    {
+      "id": "ET1_1",
+      "claim_type": "topic",
+      "claim_id": "T1",
+      "doc_id": "doc_demo01",
+      "page": 14,
+      "section": "",
+      "char_offset": null,
+      "quote": "……暴露率与就业满意度显著负相关，但本文未检验任务替代焦虑与职业调整成本的中介机制……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E1"
+    },
+    {
+      "id": "ET1_2",
+      "claim_type": "topic",
+      "claim_id": "T1",
+      "doc_id": "doc_demo04",
+      "page": 9,
+      "section": "",
+      "char_offset": null,
+      "quote": "……现有研究多关注培训项目的就业数量效应，对个体职业调整成本的作用路径讨论不足……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E2"
+    },
+    {
+      "id": "ET2_1",
+      "claim_type": "topic",
+      "claim_id": "T2",
+      "doc_id": "doc_demo03",
+      "page": 6,
+      "section": "",
+      "char_offset": null,
+      "quote": "……专利法、职业暴露法与词频法构造的 AI 渗透度指标相关系数仅约 0.41……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E3"
+    },
+    {
+      "id": "ET2_2",
+      "claim_type": "topic",
+      "claim_id": "T2",
+      "doc_id": "doc_demo05",
+      "page": 10,
+      "section": "",
+      "char_offset": null,
+      "quote": "……测度口径差异可能部分解释既有技能溢价估计的分歧……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E4"
+    },
+    {
+      "id": "ET3_1",
+      "claim_type": "topic",
+      "claim_id": "T3",
+      "doc_id": "doc_demo02",
+      "page": 21,
+      "section": "",
+      "char_offset": null,
+      "quote": "……本文样本限于规模以上制造业企业，结论对服务业与县域劳动力市场的外推需谨慎……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E5"
+    },
+    {
+      "id": "ET4_1",
+      "claim_type": "topic",
+      "claim_id": "T4",
+      "doc_id": "doc_demo02",
+      "page": 12,
+      "section": "",
+      "char_offset": null,
+      "quote": "……机器人应用显著降低了行业内就业总量……",
+      "match_status": "located",
+      "stance": "controversy",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E6"
+    },
+    {
+      "id": "ET4_2",
+      "claim_type": "topic",
+      "claim_id": "T4",
+      "doc_id": "doc_demo05",
+      "page": 7,
+      "section": "",
+      "char_offset": null,
+      "quote": "……任务创造可部分抵消自动化带来的就业损失，净效应取决于任务创造强度……",
+      "match_status": "located",
+      "stance": "controversy",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E7"
+    },
+    {
+      "id": "ET5_1",
+      "claim_type": "topic",
+      "claim_id": "T5",
+      "doc_id": "doc_demo05",
+      "page": 15,
+      "section": "",
+      "char_offset": null,
+      "quote": "……任务重组、技能需求与工资溢价之间缺少统一框架，本文未直接检验……",
+      "match_status": "not_found",
+      "stance": "gap",
+      "confidence": "低",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E8"
+    },
+    {
+      "id": "ET6_1",
+      "claim_type": "topic",
+      "claim_id": "T6",
+      "doc_id": "doc_demo04",
+      "page": 11,
+      "section": "",
+      "char_offset": null,
+      "quote": "……技能培训与失业保险的政策效果评估仍是薄弱环节……",
+      "match_status": "located",
+      "stance": "gap",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E9"
+    },
+    {
+      "id": "ET6_2",
+      "claim_type": "topic",
+      "claim_id": "T6",
+      "doc_id": "doc_demo01",
+      "page": 17,
+      "section": "",
+      "char_offset": null,
+      "quote": "……研究结论尚未转化为可操作的政策建议……",
+      "match_status": "located",
+      "stance": "gap",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E10"
+    },
+    {
+      "id": "ET7_1",
+      "claim_type": "topic",
+      "claim_id": "T7",
+      "doc_id": "doc_demo01",
+      "page": 16,
+      "section": "",
+      "char_offset": null,
+      "quote": "……生成式 AI 对青年职业选择的影响可能通过技能贬值渠道实现，但缺乏直接证据……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E11"
+    },
+    {
+      "id": "ET8_1",
+      "claim_type": "topic",
+      "claim_id": "T8",
+      "doc_id": "doc_demo02",
+      "page": 8,
+      "section": "",
+      "char_offset": null,
+      "quote": "……受数据所限，本文未能刻画个体层面的任务变化……",
+      "match_status": "not_found",
+      "stance": "support",
+      "confidence": "低",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "E12"
+    },
+    {
+      "id": "ED1_1",
+      "claim_type": "design",
+      "claim_id": "D1",
+      "doc_id": "doc_demo01",
+      "page": 14,
+      "section": "",
+      "char_offset": null,
+      "quote": "……暴露率与就业满意度显著负相关，但本文未检验任务替代焦虑与职业调整成本的中介机制……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET1_1"
+    },
+    {
+      "id": "ED1_2",
+      "claim_type": "design",
+      "claim_id": "D1",
+      "doc_id": "doc_demo04",
+      "page": 9,
+      "section": "",
+      "char_offset": null,
+      "quote": "……现有研究多关注培训项目的就业数量效应，对个体职业调整成本的作用路径讨论不足……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET1_2"
+    },
+    {
+      "id": "ED2_1",
+      "claim_type": "design",
+      "claim_id": "D2",
+      "doc_id": "doc_demo03",
+      "page": 6,
+      "section": "",
+      "char_offset": null,
+      "quote": "……专利法、职业暴露法与词频法构造的 AI 渗透度指标相关系数仅约 0.41……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET2_1"
+    },
+    {
+      "id": "ED2_2",
+      "claim_type": "design",
+      "claim_id": "D2",
+      "doc_id": "doc_demo05",
+      "page": 10,
+      "section": "",
+      "char_offset": null,
+      "quote": "……测度口径差异可能部分解释既有技能溢价估计的分歧……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET2_2"
+    },
+    {
+      "id": "ED3_1",
+      "claim_type": "design",
+      "claim_id": "D3",
+      "doc_id": "doc_demo02",
+      "page": 21,
+      "section": "",
+      "char_offset": null,
+      "quote": "……本文样本限于规模以上制造业企业，结论对服务业与县域劳动力市场的外推需谨慎……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET3_1"
+    },
+    {
+      "id": "ED4_1",
+      "claim_type": "design",
+      "claim_id": "D4",
+      "doc_id": "doc_demo02",
+      "page": 12,
+      "section": "",
+      "char_offset": null,
+      "quote": "……机器人应用显著降低了行业内就业总量……",
+      "match_status": "located",
+      "stance": "controversy",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET4_1"
+    },
+    {
+      "id": "ED4_2",
+      "claim_type": "design",
+      "claim_id": "D4",
+      "doc_id": "doc_demo05",
+      "page": 7,
+      "section": "",
+      "char_offset": null,
+      "quote": "……任务创造可部分抵消自动化带来的就业损失，净效应取决于任务创造强度……",
+      "match_status": "located",
+      "stance": "controversy",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET4_2"
+    },
+    {
+      "id": "ED5_1",
+      "claim_type": "design",
+      "claim_id": "D5",
+      "doc_id": "doc_demo05",
+      "page": 15,
+      "section": "",
+      "char_offset": null,
+      "quote": "……任务重组、技能需求与工资溢价之间缺少统一框架，本文未直接检验……",
+      "match_status": "not_found",
+      "stance": "gap",
+      "confidence": "低",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET5_1"
+    },
+    {
+      "id": "ED6_1",
+      "claim_type": "design",
+      "claim_id": "D6",
+      "doc_id": "doc_demo04",
+      "page": 11,
+      "section": "",
+      "char_offset": null,
+      "quote": "……技能培训与失业保险的政策效果评估仍是薄弱环节……",
+      "match_status": "located",
+      "stance": "gap",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET6_1"
+    },
+    {
+      "id": "ED6_2",
+      "claim_type": "design",
+      "claim_id": "D6",
+      "doc_id": "doc_demo01",
+      "page": 17,
+      "section": "",
+      "char_offset": null,
+      "quote": "……研究结论尚未转化为可操作的政策建议……",
+      "match_status": "located",
+      "stance": "gap",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET6_2"
+    },
+    {
+      "id": "ED7_1",
+      "claim_type": "design",
+      "claim_id": "D7",
+      "doc_id": "doc_demo01",
+      "page": 16,
+      "section": "",
+      "char_offset": null,
+      "quote": "……生成式 AI 对青年职业选择的影响可能通过技能贬值渠道实现，但缺乏直接证据……",
+      "match_status": "located",
+      "stance": "support",
+      "confidence": "高",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET7_1"
+    },
+    {
+      "id": "ED8_1",
+      "claim_type": "design",
+      "claim_id": "D8",
+      "doc_id": "doc_demo02",
+      "page": 8,
+      "section": "",
+      "char_offset": null,
+      "quote": "……受数据所限，本文未能刻画个体层面的任务变化……",
+      "match_status": "not_found",
+      "stance": "support",
+      "confidence": "低",
+      "ai_declaration": "本内容由 AI 生成，须人工核验；证据见附录。",
+      "derived_from": "ET8_1"
+    }
+  ],
+  "evidence_pool": [],
+  "result_items": [
+    {
+      "id": "ri_1",
+      "item_type": "gap",
+      "item_id": "G1",
+      "status": "keep"
+    },
+    {
+      "id": "ri_2",
+      "item_type": "gap",
+      "item_id": "G2",
+      "status": "keep"
+    },
+    {
+      "id": "ri_3",
+      "item_type": "gap",
+      "item_id": "G3",
+      "status": "keep"
+    },
+    {
+      "id": "ri_4",
+      "item_type": "gap",
+      "item_id": "G4",
+      "status": "keep"
+    },
+    {
+      "id": "ri_5",
+      "item_type": "gap",
+      "item_id": "G5",
+      "status": "keep"
+    },
+    {
+      "id": "ri_6",
+      "item_type": "gap",
+      "item_id": "G6",
+      "status": "keep"
+    },
+    {
+      "id": "ri_7",
+      "item_type": "gap",
+      "item_id": "G7",
+      "status": "keep"
+    },
+    {
+      "id": "ri_8",
+      "item_type": "gap",
+      "item_id": "G8",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t1",
+      "item_type": "topic",
+      "item_id": "T1",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t2",
+      "item_type": "topic",
+      "item_id": "T2",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t3",
+      "item_type": "topic",
+      "item_id": "T3",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t4",
+      "item_type": "topic",
+      "item_id": "T4",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t5",
+      "item_type": "topic",
+      "item_id": "T5",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t6",
+      "item_type": "topic",
+      "item_id": "T6",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t7",
+      "item_type": "topic",
+      "item_id": "T7",
+      "status": "keep"
+    },
+    {
+      "id": "ri_t8",
+      "item_type": "topic",
+      "item_id": "T8",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d1",
+      "item_type": "design",
+      "item_id": "D1",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d2",
+      "item_type": "design",
+      "item_id": "D2",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d3",
+      "item_type": "design",
+      "item_id": "D3",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d4",
+      "item_type": "design",
+      "item_id": "D4",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d5",
+      "item_type": "design",
+      "item_id": "D5",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d6",
+      "item_type": "design",
+      "item_id": "D6",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d7",
+      "item_type": "design",
+      "item_id": "D7",
+      "status": "keep"
+    },
+    {
+      "id": "ri_d8",
+      "item_type": "design",
+      "item_id": "D8",
+      "status": "keep"
+    }
+  ],
+  "selections": {
+    "gap_ids": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G6",
+      "G7"
+    ],
+    "topic_ids": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T6",
+      "T7"
+    ],
+    "design_ids": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D6",
+      "D7"
+    ]
+  },
+  "declarations": {
+    "ai": "本内容由 AI 生成，须人工核验；证据见附录。",
+    "relative": "本报告仅基于所提供 5 篇文献；缺口为批内相对缺口，不代表全球研究空白。请结合更广文献与导师判断核验。",
+    "doc_count": 5
+  },
+  "versions": [],
+  "gap_filter_log": [
+    {
+      "type": "mechanism",
+      "title": "AI 应用是否会整体替代就业岗位",
+      "filtered": true,
+      "reason": "候选缺口已被批内文献直接回答，按可答性过滤（PRD §12.4）。",
+      "answered": [
+        {
+          "question": "AI/机器人应用对就业总量的净影响方向是否有直接估计？",
+          "reason": "示例01与示例02均给出总量层面的直接估计，净效应接近零。"
+        }
+      ]
+    }
+  ]
+}
