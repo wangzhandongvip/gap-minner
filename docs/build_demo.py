@@ -48,12 +48,94 @@ var __STATIC_DEMO__ = ''' + demo_js + ''';
   var LS_KEY='gm_demo_key';
   function lsGet(){ try{ return localStorage.getItem(LS_KEY)||''; }catch(e){ return ''; } }
   function mask(k){ k=k||''; return k.length>7 ? k.slice(0,3)+'****'+k.slice(-4) : (k?'****':''); }
+  var PJ_KEY='gm_demo_projects'; var PJ_ACTIVE='gm_demo_active';
+  function lsProjects(){ try{ return JSON.parse(localStorage.getItem(PJ_KEY)||'[]'); }catch(e){ return []; } }
+  function saveProjects(list){ try{ localStorage.setItem(PJ_KEY, JSON.stringify(list)); }catch(e){} }
+  function lsActive(){ try{ return localStorage.getItem(PJ_ACTIVE)||null; }catch(e){ return null; } }
+  function setActive(pid){ try{ if(pid) localStorage.setItem(PJ_ACTIVE, pid); else localStorage.removeItem(PJ_ACTIVE); }catch(e){} }
+  /* 在线 run 存档：写入活动项目记录（浏览器 localStorage），返回项目 meta（含自建） */
+  window.__saveProjectRun = function(meta, run){
+    if(!run) return null;
+    var list=lsProjects();
+    var rec=null;
+    if(meta){
+      for(var i=0;i<list.length;i++){ if(list[i].id===meta.id) rec=list[i]; }
+    }
+    if(!rec){
+      var pid='prj_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      rec={id:pid, name:(meta&&meta.name)||('未命名项目 '+mdStamp()), created_at:new Date().toISOString(),
+        updated_at:'', stage:null, stage_status:null, mode:null, demo:false, zero_gap:false,
+        doc_count:0, gap_count:0, topic_count:0, design_count:0, cost_cny:0, run:null};
+      list.unshift(rec);
+    }
+    var copy=JSON.parse(JSON.stringify(run));
+    copy.demo=true;
+    if(copy.run){ copy.run.mode='online'; copy.run.stage='done'; copy.run.stage_status='done'; copy.run.updated_at=new Date().toISOString(); }
+    rec.run=copy;
+    rec.demo=!!copy.demo;
+    rec.zero_gap=!!copy.zero_gap;
+    rec.doc_count=((copy.documents)||[]).length;
+    rec.gap_count=((copy.gaps)||[]).length;
+    rec.topic_count=((copy.topics)||[]).length;
+    rec.design_count=((copy.designs)||[]).length;
+    rec.stage='done'; rec.stage_status='done'; rec.mode='online';
+    rec.updated_at=new Date().toISOString();
+    copy.project={id:rec.id, name:rec.name, created_at:rec.created_at, updated_at:rec.updated_at,
+      stage:rec.stage, stage_status:rec.stage_status, mode:rec.mode, demo:rec.demo, zero_gap:rec.zero_gap,
+      doc_count:rec.doc_count, gap_count:rec.gap_count, topic_count:rec.topic_count, design_count:rec.design_count, cost_cny:rec.cost_cny};
+    saveProjects(list);
+    setActive(rec.id);
+    var metaOut={id:rec.id, name:rec.name, created_at:rec.created_at, updated_at:rec.updated_at,
+      stage:rec.stage, stage_status:rec.stage_status, mode:rec.mode, demo:rec.demo, zero_gap:rec.zero_gap,
+      doc_count:rec.doc_count, gap_count:rec.gap_count, topic_count:rec.topic_count, design_count:rec.design_count, cost_cny:rec.cost_cny};
+    return metaOut;
+  };
   window.fetch = function(url, opts){
     var p = String(url||'').split('?')[0];
     if(p.slice(0,5) !== '/api/') return realFetch(url, opts);
     if(p === '/api/demo_result') return Promise.resolve(ok({ok:true, result: DEMO}));
-    if(p === '/api/status') return Promise.resolve(ok({ok:true, has_key:!!lsGet(), key_status:lsGet()?'local':'none', key_mask:mask(lsGet()), budget:10, privacy_accepted:true, prices:PRICES, model:'deepseek-chat', demo_available:true, active:false, progress:null, last_run:null, app_version:'0.5.0'}));
-    if(p === '/api/projects') return Promise.resolve(ok({ok:true, projects:[], active_id:null}));
+    if(p === '/api/status'){
+      var pl=lsProjects(); var aid=lsActive();
+      var ap=null;
+      for(var i=0;i<pl.length;i++){ if(pl[i].id===aid) ap=pl[i]; }
+      var lr=null;
+      if(ap && ap.run && ap.run.run){ lr={exists:true, created_at:ap.updated_at, stage:ap.stage, stage_status:ap.stage_status, doc_count:ap.doc_count, mode:ap.mode, demo:!!ap.run.demo, zero_gap:!!ap.run.zero_gap, gaps:(ap.run.gaps||[]).length, topics:(ap.run.topics||[]).length, designs:(ap.run.designs||[]).length}; }
+      return Promise.resolve(ok({ok:true, has_key:!!lsGet(), key_status:lsGet()?'local':'none', key_mask:mask(lsGet()), budget:10, privacy_accepted:true, prices:PRICES, model:'deepseek-chat', demo_available:true, active:false, progress:null, last_run:lr, active_project:ap?{id:ap.id,name:ap.name}:null, app_version:'0.5.0'}));
+    }
+    if(p === '/api/projects'){
+      if(opts && (opts.method||'GET') === 'POST'){
+        var nb={}; try{ nb=JSON.parse(opts.body||'{}'); }catch(e){}
+        var pid='prj_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+        var meta={id:pid, name:(nb.name||('未命名项目 '+mdStamp())), created_at:new Date().toISOString(),
+          updated_at:new Date().toISOString(), stage:null, stage_status:null, mode:null, demo:false,
+          zero_gap:false, doc_count:0, gap_count:0, topic_count:0, design_count:0, cost_cny:0};
+        var lst=lsProjects(); lst.unshift(meta); saveProjects(lst); setActive(pid);
+        return Promise.resolve(ok({ok:true, project:meta}));
+      }
+      return Promise.resolve(ok({ok:true, projects:lsProjects(), active_id:lsActive()}));
+    }
+    if(p === '/api/projects/open'){
+      var ob={}; try{ ob=JSON.parse((opts&&opts.body)||'{}'); }catch(e){}
+      var lst2=lsProjects(); var rec=null;
+      for(var j=0;j<lst2.length;j++){ if(lst2[j].id===ob.project_id) rec=lst2[j]; }
+      if(!rec) return Promise.resolve(new Response(JSON.stringify({ok:false,error:{code:'E20',message:'项目不存在。',recovery:'请刷新项目列表后重试。'}}),{status:404,headers:{'Content-Type':'application/json'}}));
+      setActive(rec.id);
+      return Promise.resolve(ok({ok:true, result: rec.run ? rec.run : {project:rec}}));
+    }
+    if(p.indexOf('/api/projects/')===0 && (opts&&opts.method)==='DELETE'){
+      var delPid=p.slice('/api/projects/'.length);
+      var lst3=lsProjects(); var was=lsActive()===delPid;
+      var kept=lst3.filter(function(x){ return x.id!==delPid; });
+      saveProjects(kept);
+      if(was) setActive(null);
+      return Promise.resolve(ok({ok:true, deleted:true, was_active:was, active_id:lsActive()}));
+    }
+    if(p === '/api/result'){
+      var lst4=lsProjects(); var aid2=lsActive(); var rec2=null;
+      for(var k=0;k<lst4.length;k++){ if(lst4[k].id===aid2) rec2=lst4[k]; }
+      if(!rec2 || !rec2.run) return Promise.resolve(new Response(JSON.stringify({ok:false,error:{code:'E20',message:'当前项目还没有分析结果。',recovery:'请先完成分析。'}}),{status:404,headers:{'Content-Type':'application/json'}}));
+      return Promise.resolve(ok({ok:true, result:rec2.run}));
+    }
     if(p === '/api/errors') return Promise.resolve(ok({ok:true, errors:[]}));
     if(p === '/api/settings'){
       if(!opts || (opts.method||'GET') === 'GET'){
@@ -68,7 +150,27 @@ var __STATIC_DEMO__ = ''' + demo_js + ''';
     }
     if(p === '/api/doc_page') return Promise.resolve(ok({ok:true, text:'（静态演示版不含原文页面，请本地运行查看。）', page:1, pages:1}));
     if(p === '/api/upload') return Promise.resolve(fail('静态演示版不支持本地上传流程；在线分析请在步骤 1 选好文件后直接点「开始解析」，或在顶部横幅按钮里上传 PDF。'));
-    if(p === '/api/run_update') return Promise.resolve(ok({ok:true}));
+    if(p === '/api/run_update'){
+      try{
+        var ub=JSON.parse((opts&&opts.body)||'{}');
+        var ul=lsProjects(); var aid3=lsActive(); var urec=null;
+        for(var x=0;x<ul.length;x++){ if(ul[x].id===aid3) urec=ul[x]; }
+        if(urec && urec.run){
+          var ups=(ub.updates)||[];
+          for(var y=0;y<ups.length;y++){
+            var its=(urec.run.result_items)||[]; var hit=false;
+            for(var z=0;z<its.length;z++){ if(its[z].item_id===ups[y].item_id){ its[z].status=ups[y].status; hit=true; } }
+            if(!hit) its.push({id:'ri_'+(its.length+1), item_type:'gap', item_id:ups[y].item_id, status:ups[y].status});
+            urec.run.result_items=its;
+          }
+          if(ub.selections) urec.run.selections=ub.selections;
+          if(urec.run.project) urec.run.project.updated_at=new Date().toISOString();
+          urec.updated_at=new Date().toISOString();
+          saveProjects(ul);
+        }
+      }catch(e){}
+      return Promise.resolve(ok({ok:true}));
+    }
     if(p === '/api/export_markdown'){
       try{
         var eb = JSON.parse((opts&&opts.body)||'{}');
@@ -477,6 +579,8 @@ app = app.replace(
     "    summary:{total:docs.length,parsed:docs.length,partial:0,scanned:0,encrypted:0,failed:0,duplicates:0,included:docs.length,usable:docs.length,failure_ratio:0},\n"
     "    estimate:{cny:0,minutes:0}};\n"
     "  state.error=null; state.docsChanged=true;\n"
+    "  var pj=window.__saveProjectRun(state.projectMeta, run);\n"
+    "  if(pj){ state.projectMeta=pj; state.projects=(state.projects||[]).filter(function(p){return p.id!==pj.id;}); state.projects.unshift(pj); }\n"
     "  render();\n"
     "  toast('在线解析完成：'+docs.length+' 篇文献，'+((run.gaps||[]).length)+' 条候选缺口；确认文献集后继续','ok');\n"
     "};\n"
@@ -507,7 +611,9 @@ app = app.replace(
     "      state.selectedDesigns=new Set();\n"
     "      state.staleTopics=false; state.staleDesigns=true;\n"
     "      state.step=4; state.maxStep=Math.max(state.maxStep,4); state.view='step4';\n"
-    "      state.busy=false; closeModal(); render();\n"
+    "      state.busy=false; closeModal();\n"
+    "      if(state.projectMeta) state.projectMeta=window.__saveProjectRun(state.projectMeta, state.run)||state.projectMeta;\n"
+    "      render();\n"
     "      toast('在线生成 '+list.length+' 条选题','ok');\n"
     "    }).catch(function(err){ state.busy=false; closeModal(); showError(err); });\n"
     "    return;\n"
@@ -526,7 +632,9 @@ app = app.replace(
     "      state.selectedDesigns=new Set(list.map(function(d){return d.id;}));\n"
     "      state.staleDesigns=false;\n"
     "      state.step=5; state.maxStep=Math.max(state.maxStep,5); state.view='step5';\n"
-    "      state.busy=false; closeModal(); render();\n"
+    "      state.busy=false; closeModal();\n"
+    "      if(state.projectMeta) state.projectMeta=window.__saveProjectRun(state.projectMeta, state.run)||state.projectMeta;\n"
+    "      render();\n"
     "      toast('在线生成 '+list.length+' 份研究设计','ok');\n"
     "    }).catch(function(err){ state.busy=false; closeModal(); showError(err); });\n"
     "    return;\n"
@@ -550,7 +658,9 @@ app = app.replace(
     "      state.selectedDesigns=new Set(dlist.map(function(d){return d.id;}));\n"
     "      state.staleTopics=false; state.staleDesigns=false;\n"
     "      state.step=6; state.maxStep=6; state.view='step6'; state.wbSelected=(selectedGapList()[0]||{}).id||'';\n"
-    "      state.busy=false; closeModal(); render();\n"
+    "      state.busy=false; closeModal();\n"
+    "      if(state.projectMeta) state.projectMeta=window.__saveProjectRun(state.projectMeta, state.run)||state.projectMeta;\n"
+    "      render();\n"
     "      toast('快速路径（在线）完成：已进入工作台，请预览后导出','ok');\n"
     "    }).catch(function(err){ state.busy=false; closeModal(); showError(err); });\n"
     "    return;\n"
