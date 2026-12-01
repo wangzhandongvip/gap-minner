@@ -17,11 +17,11 @@
 ├── 03-竞品分析报告.md
 ├── 03-定位图.html            # 产品定位图
 ├── 04-PRD.md                 # PRD 最新版（历史版本见 versions/）
-├── 05-原型.html              # 可点击交互原型
-├── 05-试用脚本.md
+├── 05-原型/                  # 交互原型（index.html）、试用脚本、试用记录、运行截图（screenshots/）
 ├── 06-开发计划.md
 ├── 06-mvp/                   # 可运行代码（Python 后端 + 单文件前端）
 │   ├── server.py / index.html / demo_result.json
+│   ├── 测试报告.md / 验收报告.md   # MVP 测试与验收结论
 │   ├── pypdf/                # 内置 PDF 解析库，无需 pip install
 │   └── README.md             # 代码级说明
 ├── docs/                     # GitHub Pages 静态页（index.html=真实界面静态演示版、prototype.html、positioning.html）
