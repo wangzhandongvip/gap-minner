@@ -302,8 +302,10 @@ var __STATIC_DEMO__ = ''' + demo_js + ''';
     return false;
   }
   function openBusy(text){
+    /* text 允许包含进度 <span id="oaProg">；调用方均为受控字符串，
+       文件名进度经 setProg 以 textContent 写入，不解析 HTML，无注入风险 */
     openModal('在线分析进行中',
-      '<div class="busy-box"><div class="spinner"></div><p>'+esc(text)+'</p><p class="tiny muted">全程约 1–4 分钟（视文献数量与文本量），请勿关闭页面；若超 5 分钟无变化请刷新重试。</p></div>',
+      '<div class="busy-box"><div class="spinner"></div><p>'+text+'</p><p class="tiny muted">全程约 1–4 分钟（视文献数量与文本量），请勿关闭页面；若超 5 分钟无变化请刷新重试。</p></div>',
       '<button class="btn ghost" data-action="modal-close">后台运行</button>');
   }
   function renderOAFail(e){
@@ -581,6 +583,7 @@ app = app.replace(
     "  state.error=null; state.docsChanged=true;\n"
     "  var pj=window.__saveProjectRun(state.projectMeta, run);\n"
     "  if(pj){ state.projectMeta=pj; state.projects=(state.projects||[]).filter(function(p){return p.id!==pj.id;}); state.projects.unshift(pj); }\n"
+    "  closeModal();\n"
     "  render();\n"
     "  toast('在线解析完成：'+docs.length+' 篇文献，'+((run.gaps||[]).length)+' 条候选缺口；确认文献集后继续','ok');\n"
     "};\n"
