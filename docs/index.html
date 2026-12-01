@@ -421,14 +421,35 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
 /* 在线分析（迷你管线）：浏览器直连 DeepSeek；pdf.js 浏览器内解析；结果注入 6 步向导 */
 (function(){
   var LS_KEY='gm_demo_key';
-  var PDFJS_URL='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
-  var PDFJS_WORKER='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  var PDFJS_URLS=['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+                  'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+                  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'];
+  var PDFJS_WORKERS=['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+                     'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+                     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
   function lsGet(){ try{ return localStorage.getItem(LS_KEY)||''; }catch(e){ return ''; } }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=function(){ rej(new Error('解析库加载失败（网络问题），请重试。')); }; document.head.appendChild(s); }); }
+  function loadScript(src, timeoutMs){
+    return new Promise(function(res,rej){
+      var done=false; var s=document.createElement('script');
+      var timer=setTimeout(function(){ if(done) return; done=true; s.remove(); rej(new Error('解析库加载超时（网络问题），请重试。')); }, timeoutMs||20000);
+      s.src=src;
+      s.onload=function(){ if(done) return; done=true; clearTimeout(timer); res(); };
+      s.onerror=function(){ if(done) return; done=true; clearTimeout(timer); s.remove(); rej(new Error('解析库加载失败（网络问题），请重试。')); };
+      document.head.appendChild(s);
+    });
+  }
   function pdfjsReady(){
     if(window.pdfjsLib) return Promise.resolve();
-    return loadScript(PDFJS_URL).then(function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER; });
+    var idx=0;
+    function tryNext(){
+      if(idx>=PDFJS_URLS.length) return Promise.reject(new Error('解析库加载失败（所有 CDN 均不可用），请重试。'));
+      var i=idx++;
+      return loadScript(PDFJS_URLS[i]).then(function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKERS[i];
+      }).catch(function(){ return tryNext(); });
+    }
+    return tryNext();
   }
   function needKey(){
     if(lsGet()) return true;
@@ -438,7 +459,7 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
   }
   function openBusy(text){
     openModal('在线分析进行中',
-      '<div class="busy-box"><div class="spinner"></div><p>'+esc(text)+'</p><p class="tiny muted">约 10–40 秒，请勿关闭页面。</p></div>',
+      '<div class="busy-box"><div class="spinner"></div><p>'+esc(text)+'</p><p class="tiny muted">全程约 1–4 分钟（视文献数量与文本量），请勿关闭页面；若超 5 分钟无变化请刷新重试。</p></div>',
       '<button class="btn ghost" data-action="modal-close">后台运行</button>');
   }
   function renderOAFail(e){
@@ -449,11 +470,14 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
       '<button class="btn" data-action="modal-close">关闭</button>');
   }
   function llmCall(system, user, maxTokens){
-    return fetch('https://api.deepseek.com/chat/completions',{
-      method:'POST',
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=null;
+    if(ctrl){ timer=setTimeout(function(){ ctrl.abort(); }, 150000); }
+    var opts={method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+lsGet()},
-      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:system},{role:'user',content:user}],temperature:0.3,max_tokens:maxTokens||2000})
-    }).then(function(r){
+      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:system},{role:'user',content:user}],temperature:0.3,max_tokens:maxTokens||2000})};
+    if(ctrl) opts.signal=ctrl.signal;
+    return fetch('https://api.deepseek.com/chat/completions', opts).then(function(r){
       return r.text().then(function(t){
         var d={}; try{ d=JSON.parse(t); }catch(e){}
         if(!r.ok){ var em=(d.error&&d.error.message)||('HTTP '+r.status); throw new Error('DeepSeek：'+em); }
@@ -462,25 +486,29 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
         if(!mm) throw new Error('模型返回格式异常（未找到 JSON），请重试。');
         return JSON.parse(mm[0]);
       });
-    });
+    }).catch(function(e){
+      if(e && e.name==='AbortError') throw new Error('模型调用超时（150 秒），请重试或减少文献数量。');
+      throw e;
+    }).then(function(v){ if(timer) clearTimeout(timer); return v; }, function(e){ if(timer) clearTimeout(timer); throw e; });
   }
   function extractPdf(file){
     return pdfjsReady().then(function(){
-      return new Promise(function(res,rej){
+      var inner=new Promise(function(res,rej){
         var fr=new FileReader();
         fr.onload=function(){
           window.pdfjsLib.getDocument({data:fr.result}).promise.then(function(pdf){
             var text=''; var pageNo=0;
+            var maxPages=Math.min(pdf.numPages, 60);
             function next(){
               pageNo++;
-              if(pageNo>pdf.numPages){ res(text); return; }
+              if(pageNo>maxPages){ res(text); return; }
               pdf.getPage(pageNo).then(function(page){
                 return page.getTextContent();
               }).then(function(tc){
                 var parts=[];
                 for(var i=0;i<tc.items.length;i++){ if(tc.items[i].str) parts.push(tc.items[i].str); }
                 text+=parts.join(' ')+'\n';
-                if(text.length>9000){ text=text.slice(0,9000)+'\n…（文本过长已截断）'; res(text); return; }
+                if(text.length>6000){ text=text.slice(0,6000)+'\n…（文本过长已截断）'; res(text); return; }
                 next();
               }).catch(rej);
             }
@@ -490,6 +518,8 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
         fr.onerror=function(){ rej(new Error('文件读取失败。')); };
         fr.readAsArrayBuffer(file);
       });
+      var timer=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('PDF 解析超时（90 秒）')); }, 90000); });
+      return Promise.race([inner, timer]);
     });
   }
   function validateFiles(files){
@@ -556,16 +586,26 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
   function analyzeFiles(files, hintText){
     var bad=validateFiles(files);
     if(bad){ if(typeof toast==='function') toast(bad,'warn'); return; }
-    openBusy('正在浏览器内解析 PDF 并生成候选缺口…');
-    var jobs=files.map(function(f){ return extractPdf(f).then(function(t){ return {title:f.name, text:t}; }); });
-    Promise.all(jobs).then(function(results){
-      var empty=results.filter(function(r){ return (r.text||'').replace(/\s/g,'').length<50; });
-      if(empty.length===results.length){ throw new Error('未能从 PDF 提取到文本（可能是扫描版），请换用带文本层的 PDF。'); }
+    openBusy('<span id="oaProg">正在准备解析库…</span>');
+    function setProg(t){ var el=document.getElementById('oaProg'); if(el) el.textContent=t; }
+    var results=[]; var chain=Promise.resolve();
+    files.forEach(function(f, i){
+      chain=chain.then(function(){
+        setProg('正在解析 PDF（'+(i+1)+'/'+files.length+'）：'+f.name+' …');
+        return extractPdf(f).then(function(t){ results.push({title:f.name, text:t, failed:false}); },
+          function(e){ results.push({title:f.name, text:'', failed:true, err:e}); });
+      });
+    });
+    chain.then(function(){
+      var usable=results.filter(function(r){ return !r.failed && (r.text||'').replace(/\s/g,'').length>=50; });
+      if(!usable.length){ throw new Error('未能从 PDF 提取到文本：可能是扫描版、加密或解析超时，请换用带文本层的 PDF。'); }
+      setProg('正在调用 DeepSeek 生成候选缺口…（约 30–120 秒）');
       var digest=results.map(function(r,i){
+        if(r.failed) return (i+1)+'. '+r.title+'\n（解析失败：'+((r.err&&r.err.message)||'未知错误')+'，已跳过）';
         var note=(r.text||'').replace(/\s/g,'').length<50?'（未提取到文本）':'';
         return (i+1)+'. '+r.title+'\n提取文本：'+(r.text||'')+note;
       }).join('\n');
-      if(digest.length>60000) digest=digest.slice(0,60000)+'\n…（文本过长已截断）';
+      if(digest.length>45000) digest=digest.slice(0,45000)+'\n…（文本过长已截断）';
       var sys='你是研究缺口分析助手。基于给定的文献（标题+提取文本），找出 3–8 个值得研究的缺口。只输出一个 JSON 对象，不要任何其他文字：'
         +'{"gaps":[{"type":"mechanism|method|context|conflict|theory|practice","title":"缺口标题（一句中文）",'
         +'"argument":"为什么这是缺口（2–3 句，须引用文献编号如 [1][2]）","confidence":"高|中|低",'
@@ -581,8 +621,10 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
     }).then(function(out){
       var docs=out.results.map(function(r,i){
         return {id:'onD'+(i+1), file_name:r.title, title:r.title.replace(/\.pdf$/i,''), authors:'（在线解析）',
-          year:null, venue:'', doi:'', language:'zh', pages:1, size:0, hash:'', parse_status:'parsed',
-          parse_error:'', abstract:(r.text||'').slice(0,280), is_metadata_only:false, include:true,
+          year:null, venue:'', doi:'', language:'zh', pages:1, size:0, hash:'',
+          parse_status:r.failed?'failed':'parsed',
+          parse_error:r.failed?('解析失败，已跳过：'+((r.err&&r.err.message)||'未知错误')):'',
+          abstract:(r.text||'').slice(0,280), is_metadata_only:false, include:!r.failed,
           dup_of:null, usable_chars:(r.text||'').length, low_pages:[], read_mode:'none', summary_error:''};
       });
       var run=buildOnlineRun(docs, out.parsed.gaps);
@@ -2086,7 +2128,7 @@ function generateTopics(){
   var ids=Array.from(state.selectedGaps);
   if(!ids.length) return showError({code:'E18',message:'请至少选择 1 条缺口。',recovery:'请选择缺口或使用全部采用推荐。'});
   if(state.demo && state.run && state.run.run && state.run.run.mode==='online'){
-    state.busy=true; openBusy('在线生成选题（调用 DeepSeek）…');
+    state.busy=true; openBusy('在线生成选题（调用 DeepSeek，约 30–90 秒）…');
     var selGaps=gaps().filter(function(g){return ids.indexOf(g.id)>=0;});
     window.__oaGenTopics(ids, selGaps).then(function(list){
       state.run.topics=(state.run.topics||[]).concat(list);
@@ -2125,7 +2167,7 @@ function generateDesigns(){
   var ids=Array.from(state.selectedTopics);
   if(!ids.length) return showError({code:'E18',message:'请至少选择 1 条选题。',recovery:'请选择选题或使用全部采用推荐。'});
   if(state.demo && state.run && state.run.run && state.run.run.mode==='online'){
-    state.busy=true; openBusy('在线生成研究设计（调用 DeepSeek）…');
+    state.busy=true; openBusy('在线生成研究设计（调用 DeepSeek，约 30–90 秒）…');
     var selTopics=topics().filter(function(t){return ids.indexOf(t.id)>=0;});
     window.__oaGenDesigns(ids, selTopics).then(function(list){
       state.run.designs=(state.run.designs||[]).concat(list);
@@ -2163,7 +2205,7 @@ function quickPath(){
   if(!rec.length) return showError({code:'E18',message:'没有推荐缺口可快速采用。',recovery:'请手动勾选至少 1 条缺口，或补充文献。'});
   state.selectedGaps=new Set(rec.map(function(g){return g.id;}));
   if(state.demo && state.run && state.run.run && state.run.run.mode==='online'){
-    state.busy=true; openBusy('在线生成选题与研究设计（调用 DeepSeek）…');
+    state.busy=true; openBusy('在线生成选题与研究设计（调用 DeepSeek，约 1–3 分钟）…');
     var qgids=rec.map(function(g){return g.id;});
     window.__oaGenTopics(qgids, rec).then(function(tlist){
       state.run.topics=(state.run.topics||[]).concat(tlist);
