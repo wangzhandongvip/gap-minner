@@ -68,8 +68,95 @@ var __STATIC_DEMO__ = ''' + demo_js + ''';
     }
     if(p === '/api/doc_page') return Promise.resolve(ok({ok:true, text:'（静态演示版不含原文页面，请本地运行查看。）', page:1, pages:1}));
     if(p === '/api/upload') return Promise.resolve(fail('静态演示版不支持本地上传流程；在线分析请在步骤 1 选好文件后直接点「开始解析」，或在顶部横幅按钮里上传 PDF。'));
+    if(p === '/api/run_update') return Promise.resolve(ok({ok:true}));
+    if(p === '/api/export_markdown'){
+      try{
+        var eb = JSON.parse((opts&&opts.body)||'{}');
+        var md = buildMd(eb.result||{}, eb.scope||'all', eb.selected_id||'');
+        var fname = '缺口报告_'+mdStamp()+'_在线.md';
+        return Promise.resolve(new Response(new Blob([md],{type:'text/markdown;charset=utf-8'}),{
+          status:200,
+          headers:{'Content-Type':'text/markdown;charset=utf-8',
+                   'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(fname)}
+        }));
+      }catch(e){ return Promise.resolve(fail('导出失败：'+(e.message||e))); }
+    }
     return Promise.resolve(fail('静态演示版：该功能需本地运行。'));
   };
+  function mdStamp(){ var d=new Date(); function p(x){ return (x<10?'0':'')+x; } return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes()); }
+  function statusOf(run, id){ var its=(run.result_items)||[]; for(var i=0;i<its.length;i++){ if(its[i].item_id===id) return its[i].status||'keep'; } return 'keep'; }
+  function mdDocTitle(run, id){
+    var ds=(run.documents)||[];
+    for(var i=0;i<ds.length;i++){ if(ds[i].id===id) return ds[i].file_name||ds[i].title||id; }
+    return id||'未知文献';
+  }
+  var MD_TYPE={mechanism:'机制空白',method:'方法空白',context:'情境空白',conflict:'结论冲突',theory:'理论空白',practice:'实践空白'};
+  function selectByScope(run, scope, selectedId){
+    function kept(id){ return statusOf(run,id)!=='exclude'; }
+    var gs=(run.gaps||[]).filter(function(g){return kept(g.id);});
+    var ts=(run.topics||[]).filter(function(t){return kept(t.id)&&gs.some(function(g){return g.id===t.gap_id;});});
+    var ds=(run.designs||[]).filter(function(d){return kept(d.id)&&ts.some(function(t){return t.id===d.topic_id;});});
+    if(scope==='keep'||scope==='verified'){
+      var st=scope;
+      gs=gs.filter(function(x){return statusOf(run,x.id)===st;});
+      ts=ts.filter(function(x){return statusOf(run,x.id)===st&&gs.some(function(g){return g.id===x.gap_id;});});
+      ds=ds.filter(function(x){return statusOf(run,x.id)===st&&ts.some(function(t){return t.id===x.topic_id;});});
+    } else if(scope==='single'){
+      var id=selectedId; var g=null,t=null,d=null;
+      (run.gaps||[]).forEach(function(x){ if(x.id===id) g=x; });
+      (run.topics||[]).forEach(function(x){ if(x.id===id) t=x; });
+      (run.designs||[]).forEach(function(x){ if(x.id===id) d=x; });
+      if(g){ gs=[g]; ts=(run.topics||[]).filter(function(x){return x.gap_id===g.id;}); ds=(run.designs||[]).filter(function(x){return ts.some(function(y){return y.id===x.topic_id;});}); }
+      else if(t){ gs=(run.gaps||[]).filter(function(x){return x.id===t.gap_id;}); ts=[t]; ds=(run.designs||[]).filter(function(x){return x.topic_id===t.id;}); }
+      else if(d){ var t2=null; (run.topics||[]).forEach(function(x){ if(x.id===d.topic_id) t2=x; }); gs=t2?(run.gaps||[]).filter(function(x){return x.id===t2.gap_id;}):[]; ts=t2?[t2]:[]; ds=[d]; }
+      else { gs=[]; ts=[]; ds=[]; }
+    }
+    return {gaps:gs,topics:ts,designs:ds};
+  }
+  function buildMd(run, scope, selectedId){
+    var L=[]; var P=function(s){ L.push(s); };
+    var sel=selectByScope(run, scope, selectedId);
+    var nDocs=((run.documents)||[]).length;
+    P('# 研究缺口分析报告（在线简化版）');
+    P('');
+    P('> 生成时间：'+new Date().toLocaleString()+' ｜ 模型：deepseek-chat ｜ 文献：'+nDocs+' 篇');
+    P('> 注：本报告由在线简化版生成（静态演示环境），不代表完整 6 步管线结果；完整分析请本地运行。');
+    P('');
+    if(run.zero_gap){ P('## 结论：未发现达到证据门槛的缺口（0 缺口是合法结果）'); P(''); }
+    P('## 一、候选缺口（'+sel.gaps.length+'）');
+    sel.gaps.forEach(function(g,gi){
+      P('### '+(gi+1)+'. '+g.title+'（'+(MD_TYPE[g.type]||g.type)+' · 置信：'+(g.confidence||'—')+'）');
+      P(g.argument||'');
+      if(g.suggested_direction) P('- 建议方向：'+g.suggested_direction);
+      var evs=((run.evidence)||[]).filter(function(e){ return e.claim_id===g.id; });
+      if(evs.length){
+        P('- 证据引用（未核验）：');
+        evs.forEach(function(e){ P('  > “'+(e.quote||'')+'”——'+mdDocTitle(run,e.doc_id)+'（第 '+(e.page||1)+' 页）'); });
+      }
+      P('');
+    });
+    P('## 二、选题（'+sel.topics.length+'）');
+    sel.topics.forEach(function(t,ti){
+      P('### '+(ti+1)+'. '+t.direction+'｜'+t.title);
+      var r=t.rationale||{};
+      P('- 选题价值：'+(r.value||''));
+      P('- 数据可得性：'+(r.data_availability||''));
+      P('- 缺口对应：'+(r.gap_mapping||''));
+      P('');
+    });
+    P('## 三、研究设计（'+sel.designs.length+'）');
+    sel.designs.forEach(function(d,di){
+      P('### '+(di+1)+'. '+d.research_question);
+      P('- 方法：'+(d.method||''));
+      P('- 数据来源：'+(d.data_sources||''));
+      P('- 步骤：'+((d.steps||[]).map(function(s,i){ return (i+1)+'. '+s; }).join('；')));
+      P('- 风险：'+(d.risks||''));
+      P('');
+    });
+    P('## 四、声明');
+    P('本报告全部内容由 AI 生成，须人工核验后方可作为研究依据；批内相对缺口，不代表全球研究空白。');
+    return L.join('\\n');
+  }
 })();
 </script>
 <script>
@@ -470,7 +557,18 @@ app = app.replace(
     "  }\n"
     "  if(state.demo){\n    var gids=rec.map(function(g){return g.id;});")
 
-# 主脚本补丁 6：导出报告注释区分在线/内置
+# 主脚本补丁 6：在线模式下 persistRun 照常同步状态（run_update 由静态版放行）
+assert app.count("  if(!state.run || state.demo) return Promise.resolve();") == 1, "persistRun 锚点未命中"
+app = app.replace(
+    "  if(!state.run || state.demo) return Promise.resolve();",
+    "  if(!state.run || (state.demo && !(state.run.run&&state.run.run.mode==='online'))) return Promise.resolve();")
+
+# 主脚本补丁 7：导出格式标签去掉「后端生成」（静态版为客户端生成）
+assert app.count("'<option value=\"md\">Markdown（后端生成真实文件）</option>") == 1, "导出标签锚点未命中"
+app = app.replace("'<option value=\"md\">Markdown（后端生成真实文件）</option>",
+                  "'<option value=\"md\">Markdown</option>")
+
+# 主脚本补丁 8：导出报告注释区分在线/内置
 assert app.count("'<div class=\"rpt-note\"><b>本报告使用内置演示数据，不代表对用户文献的真实分析结果。</b></div>'") == 1, "rpt-note 锚点未命中"
 app = app.replace(
     "'<div class=\"rpt-note\"><b>本报告使用内置演示数据，不代表对用户文献的真实分析结果。</b></div>'",
