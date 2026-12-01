@@ -344,7 +344,7 @@
 </style>
 </head>
 <body>
-<div style="background:#eef5ff;border-bottom:1px solid #cfe0f5;color:#1f5fa8;padding:8px 16px;font-size:13px;text-align:center">静态演示版（GitHub Pages）——真实界面 + 内置 5 篇示例数据；点侧栏「演示数据」体验完整 6 步流程。<button onclick="window.openOnlineAnalysis()" style="margin:0 0 0 10px;padding:3px 12px;border:1px solid #1f5fa8;border-radius:8px;background:#fff;color:#1f5fa8;cursor:pointer;font-size:12px">在线分析（真实模型·可上传 PDF）</button><a href="prototype.html" style="color:#2f7d6d;margin-left:10px">旧版原型</a><a href="positioning.html" style="color:#2f7d6d;margin-left:10px">产品定位图</a> ｜ 完整 6 步管线请本地运行</div>
+<div style="background:#eef5ff;border-bottom:1px solid #cfe0f5;color:#1f5fa8;padding:8px 16px;font-size:13px;text-align:center">静态演示版（GitHub Pages）——真实界面 + 内置 5 篇示例数据；步骤 1 上传 PDF 后点「开始解析」即可在线分析（真实模型，≤20 篇）。<button onclick="window.openOnlineAnalysis()" style="margin:0 0 0 10px;padding:3px 12px;border:1px solid #1f5fa8;border-radius:8px;background:#fff;color:#1f5fa8;cursor:pointer;font-size:12px">在线分析（真实模型）</button><a href="prototype.html" style="color:#2f7d6d;margin-left:10px">旧版原型</a><a href="positioning.html" style="color:#2f7d6d;margin-left:10px">产品定位图</a> ｜ 完整 6 步管线请本地运行</div>
 
 <div class="app" id="app">
   <header class="topbar">
@@ -388,7 +388,7 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
   var DEMO = window.__STATIC_DEMO__;
   var realFetch = window.fetch.bind(window);
   function ok(obj){ return new Response(JSON.stringify(obj),{status:200,headers:{'Content-Type':'application/json'}}); }
-  function fail(msg){ return new Response(JSON.stringify({ok:false,error:{code:'static_demo',message:msg,recovery:'在线分析请点顶部横幅「在线分析（真实模型）」或直接在步骤 1 点「开始解析」；完整 6 步管线请克隆仓库本地运行（见 README）。'}}),{status:503,headers:{'Content-Type':'application/json'}}); }
+  function fail(msg){ return new Response(JSON.stringify({ok:false,error:{code:'static_demo',message:msg,recovery:'在线分析：步骤 1 选好 PDF 后直接点「开始解析」，或点顶部横幅「在线分析」。完整 6 步管线请克隆仓库本地运行（见 README）。'}}),{status:503,headers:{'Content-Type':'application/json'}}); }
   var PRICES={input_per_m:2.0,output_per_m:8.0};
   var LS_KEY='gm_demo_key';
   function lsGet(){ try{ return localStorage.getItem(LS_KEY)||''; }catch(e){ return ''; } }
@@ -418,14 +418,13 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
 })();
 </script>
 <script>
-/* 在线分析（简化版）：浏览器直连 DeepSeek；支持上传 PDF 浏览器内解析（pdf.js） */
+/* 在线分析（迷你管线）：浏览器直连 DeepSeek；pdf.js 浏览器内解析；结果注入 6 步向导 */
 (function(){
   var LS_KEY='gm_demo_key';
   var PDFJS_URL='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
   var PDFJS_WORKER='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   function lsGet(){ try{ return localStorage.getItem(LS_KEY)||''; }catch(e){ return ''; } }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  var TYPE_LABEL={mechanism:'机制空白',method:'方法空白',context:'情境空白',conflict:'结论冲突',theory:'理论空白',practice:'实践空白'};
   function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=function(){ rej(new Error('解析库加载失败（网络问题），请重试。')); }; document.head.appendChild(s); }); }
   function pdfjsReady(){
     if(window.pdfjsLib) return Promise.resolve();
@@ -437,9 +436,9 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
     if(typeof openSettings==='function') openSettings();
     return false;
   }
-  function openBusy(){
+  function openBusy(text){
     openModal('在线分析进行中',
-      '<div class="busy-box"><div class="spinner"></div><p>正在浏览器内解析 PDF 并调用 DeepSeek…</p><p class="tiny muted">约 10–30 秒，请勿关闭页面。</p></div>',
+      '<div class="busy-box"><div class="spinner"></div><p>'+esc(text)+'</p><p class="tiny muted">约 10–40 秒，请勿关闭页面。</p></div>',
       '<button class="btn ghost" data-action="modal-close">后台运行</button>');
   }
   function renderOAFail(e){
@@ -449,37 +448,11 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
       +'PDF 为扫描版（提取不到文本）。可在「设置」更换 Key 后重试。</p></div>',
       '<button class="btn" data-action="modal-close">关闭</button>');
   }
-  function renderOA(gaps, hint, metaNote){
-    var rows=gaps.map(function(g){
-      var ev=(g.evidence_ids||[]).map(function(n){ return '['+n+']'; }).join('、');
-      return '<div style="border:1px solid #dbe3ee;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff">'
-        +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+esc(g.title)+'</b>'
-        +'<span style="background:#eef5ff;color:#1f5fa8;border-radius:6px;padding:1px 8px;font-size:12px">'+esc(TYPE_LABEL[g.type]||g.type)+'</span>'
-        +'<span style="color:#6b7280;font-size:12px">置信：'+esc(g.confidence||'—')+'</span></div>'
-        +'<p style="margin:6px 0;font-size:13px">'+esc(g.argument||'')+'</p>'
-        +'<p style="margin:0;font-size:12px;color:#6b7280">依据文献：'+ev
-        +(g.suggested_direction?' ｜ 建议方向：'+esc(g.suggested_direction):'')+'</p></div>';
-    }).join('');
-    openModal('在线分析结果（简化版·DeepSeek 实时生成）',
-      '<p class="tiny muted" style="margin:0 0 4px">分析对象：'+esc(metaNote||'')
-      +' ｜ 领域提示：'+(hint?esc(hint):'无')
-      +' ｜ 由真实模型实时生成，非完整 6 步管线产物，仅供演示；完整分析请本地运行。</p>'+rows,
-      '<button class="btn" data-action="modal-close">关闭</button>');
-  }
-  function callLLM(digest, hint){
-    var sys='你是研究缺口分析助手。基于给定的文献（标题+摘要或提取文本），找出 3–5 个值得研究的缺口。'
-      +'只输出一个 JSON 对象，不要输出任何其他文字或代码块标记，格式：'
-      +'{"gaps":[{"type":"mechanism|method|context|conflict|theory|practice","title":"缺口标题（一句中文）",'
-      +'"argument":"为什么这是缺口（2–3 句，须引用文献编号如 [1][2]）","confidence":"高|中|低",'
-      +'"evidence_ids":[文献编号数字],"suggested_direction":"建议的研究方向（一句）"}]}。'
-      +'缺口类型含义：mechanism=机制/中介路径未检验；method=方法/数据局限；context=情境/人群/时间未覆盖；'
-      +'conflict=文献间结论冲突；theory=理论框架空白；practice=实践/政策转化空白。'
-      +'每条缺口 argument 须明确基于哪些文献得出了什么、缺了什么。';
-    var usr='文献列表：\n'+digest+'\n\n领域提示：'+(hint||'（无）')+'\n\n请按格式输出 JSON。';
+  function llmCall(system, user, maxTokens){
     return fetch('https://api.deepseek.com/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+lsGet()},
-      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:sys},{role:'user',content:usr}],temperature:0.3,max_tokens:2000})
+      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:system},{role:'user',content:user}],temperature:0.3,max_tokens:maxTokens||2000})
     }).then(function(r){
       return r.text().then(function(t){
         var d={}; try{ d=JSON.parse(t); }catch(e){}
@@ -487,17 +460,9 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
         var c=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
         var mm=(c||'').match(/\{[\s\S]*\}/);
         if(!mm) throw new Error('模型返回格式异常（未找到 JSON），请重试。');
-        var parsed=JSON.parse(mm[0]);
-        if(!parsed.gaps||!parsed.gaps.length) throw new Error('模型未返回缺口（gaps 为空），请重试。');
-        return parsed;
+        return JSON.parse(mm[0]);
       });
     });
-  }
-  function builtinDigest(){
-    var docs=(window.__STATIC_DEMO__&&window.__STATIC_DEMO__.documents)||[];
-    return docs.map(function(d,i){
-      return (i+1)+'. '+((d.title||d.file_name||'未命名'))+'（'+((d.authors||'作者未知'))+'，'+((d.year||'年份未知'))+'）摘要：'+((d.abstract||'（无摘要）'));
-    }).join('\n');
   }
   function extractPdf(file){
     return pdfjsReady().then(function(){
@@ -529,16 +494,69 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
   }
   function validateFiles(files){
     if(!files.length) return '没有可分析的 PDF 文件。';
-    if(files.length>5) return '在线分析一次最多 5 篇，请减少文件（完整管线请本地运行）。';
+    if(files.length>20) return '在线分析一次最多 20 篇，请减少文件（完整管线请本地运行）。';
     for(var i=0;i<files.length;i++){
       if(files[i].size>10*1024*1024) return '《'+files[i].name+'》超过 10MB，请更换。';
     }
     return null;
   }
-  function analyzeFiles(files, hint, metaNote){
+  function hint(){
+    try{ return (window.__oaCtx&&window.__oaCtx.hint)||''; }catch(e){ return ''; }
+  }
+  function gapsDigest(){
+    var gaps=[]; try{ gaps=(window.__oaCtx&&window.__oaCtx.gaps)||[]; }catch(e){}
+    return JSON.stringify(gaps.map(function(g){
+      return {id:g.id,type:g.type,title:g.title,argument:g.argument,suggested_direction:g.suggested_direction};
+    }), null, 0);
+  }
+  function topicsDigest(){
+    var topics=[]; try{ topics=(window.__oaCtx&&window.__oaCtx.topics)||[]; }catch(e){}
+    return JSON.stringify(topics.map(function(t){
+      return {id:t.id,gap_id:t.gap_id,direction:t.direction,title:t.title,value:t.rationale&&t.rationale.value};
+    }), null, 0);
+  }
+  /* 阶段 2：缺口 → 选题 */
+  window.__oaGenTopics = function(gapIds, gapsList){
+    window.__oaCtx=window.__oaCtx||{}; window.__oaCtx.gaps=gapsList||[];
+    var sys='你是论文选题助手。为每条候选缺口生成 1 条可操作的学术论文选题。只输出一个 JSON 对象，不要任何其他文字：'
+      +'{"topics":[{"gap_id":"缺口ID","direction":"研究方向（一句）","title":"论文标题（一句，学术风格）",'
+      +'"rationale":{"value":"选题价值（一句）","data_availability":"数据可得性（一句，基于文献推断）",'
+      +'"gap_mapping":"如何对应缺口（一句）"}}]}。';
+    var usr='候选缺口：'+JSON.stringify(gapsList.map(function(g){ return {id:g.id,type:g.type,title:g.title,argument:g.argument,suggested_direction:g.suggested_direction}; }))
+      +'\n领域提示：'+(hint()||'（无）')+'\n请按格式输出 JSON。';
+    return llmCall(sys, usr, 3000).then(function(parsed){
+      var list=(parsed.topics||[]).map(function(t,i){
+        return {id:'OT'+(i+1), gap_id:t.gap_id, direction:t.direction||'', title:t.title||'',
+          rationale:{value:(t.rationale&&t.rationale.value)||'', data_availability:(t.rationale&&t.rationale.data_availability)||'', gap_mapping:(t.rationale&&t.rationale.gap_mapping)||''},
+          evidence_ids:[], derived_from:t.gap_id||'', status:'keep', ai_declaration:null, created_at:new Date().toISOString()};
+      });
+      if(!list.length) throw new Error('模型未返回选题（topics 为空），请重试。');
+      return list;
+    });
+  };
+  /* 阶段 3：选题 → 研究设计（五要素） */
+  window.__oaGenDesigns = function(topicIds, topicsList){
+    window.__oaCtx=window.__oaCtx||{}; window.__oaCtx.topics=topicsList||[];
+    var sys='你是研究设计助手。为每条选题生成一份研究设计（五要素）。只输出一个 JSON 对象，不要任何其他文字：'
+      +'{"designs":[{"topic_id":"选题ID","research_question":"研究问题（一句）","method":"研究方法（一句）",'
+      +'"data_sources":"数据来源（一句）","steps":["步骤1","步骤2","步骤3","步骤4"],"risks":"主要风险（一句）"}]}。';
+    var usr='选题列表：'+JSON.stringify(topicsList.map(function(t){
+        return {id:t.id,direction:t.direction,title:t.title,value:t.rationale&&t.rationale.value};
+      }))+'\n领域提示：'+(hint()||'（无）')+'\n请按格式输出 JSON。';
+    return llmCall(sys, usr, 3000).then(function(parsed){
+      var list=(parsed.designs||[]).map(function(d,i){
+        return {id:'OD'+(i+1), topic_id:d.topic_id, research_question:d.research_question||'', method:d.method||'',
+          data_sources:d.data_sources||'', steps:(d.steps||[]).slice(0,6), risks:d.risks||'',
+          evidence_ids:[], derived_from:d.topic_id||'', status:'keep', ai_declaration:null, created_at:new Date().toISOString()};
+      });
+      if(!list.length) throw new Error('模型未返回研究设计（designs 为空），请重试。');
+      return list;
+    });
+  };
+  function analyzeFiles(files, hintText){
     var bad=validateFiles(files);
     if(bad){ if(typeof toast==='function') toast(bad,'warn'); return; }
-    openBusy();
+    openBusy('正在浏览器内解析 PDF 并生成候选缺口…');
     var jobs=files.map(function(f){ return extractPdf(f).then(function(t){ return {title:f.name, text:t}; }); });
     Promise.all(jobs).then(function(results){
       var empty=results.filter(function(r){ return (r.text||'').replace(/\s/g,'').length<50; });
@@ -547,35 +565,81 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
         var note=(r.text||'').replace(/\s/g,'').length<50?'（未提取到文本）':'';
         return (i+1)+'. '+r.title+'\n提取文本：'+(r.text||'')+note;
       }).join('\n');
-      if(digest.length>30000) digest=digest.slice(0,30000)+'\n…（文本过长已截断）';
-      return callLLM(digest, hint);
-    }).then(function(parsed){
-      renderOA(parsed.gaps, hint, metaNote||('上传 PDF '+files.length+' 篇'));
+      if(digest.length>60000) digest=digest.slice(0,60000)+'\n…（文本过长已截断）';
+      var sys='你是研究缺口分析助手。基于给定的文献（标题+提取文本），找出 3–8 个值得研究的缺口。只输出一个 JSON 对象，不要任何其他文字：'
+        +'{"gaps":[{"type":"mechanism|method|context|conflict|theory|practice","title":"缺口标题（一句中文）",'
+        +'"argument":"为什么这是缺口（2–3 句，须引用文献编号如 [1][2]）","confidence":"高|中|低",'
+        +'"evidence_ids":[文献编号数字],"suggested_direction":"建议的研究方向（一句）",'
+        +'"quotes":[{"doc_idx":文献编号数字,"quote":"从该文献提取文本中原样摘录的支持句（≤60字）"}]}]}。'
+        +'缺口类型含义：mechanism=机制/中介路径未检验；method=方法/数据局限；context=情境/人群/时间未覆盖；'
+        +'conflict=文献间结论冲突；theory=理论框架空白；practice=实践/政策转化空白。';
+      var usr='文献列表：\n'+digest+'\n\n领域提示：'+(hintText||'（无）')+'\n\n请按格式输出 JSON。';
+      return llmCall(sys, usr, 3000).then(function(parsed){
+        if(!parsed.gaps||!parsed.gaps.length) throw new Error('模型未返回缺口（gaps 为空），请重试。');
+        return {parsed:parsed, digest:digest, results:results};
+      });
+    }).then(function(out){
+      var docs=out.results.map(function(r,i){
+        return {id:'onD'+(i+1), file_name:r.title, title:r.title.replace(/\.pdf$/i,''), authors:'（在线解析）',
+          year:null, venue:'', doi:'', language:'zh', pages:1, size:0, hash:'', parse_status:'parsed',
+          parse_error:'', abstract:(r.text||'').slice(0,280), is_metadata_only:false, include:true,
+          dup_of:null, usable_chars:(r.text||'').length, low_pages:[], read_mode:'none', summary_error:''};
+      });
+      var run=buildOnlineRun(docs, out.parsed.gaps);
+      window.__oaCtx={digest:out.digest, hint:hintText||'', gaps:run.gaps, docs:docs};
+      window.__applyOnline(docs, run);
     }).catch(renderOAFail);
   }
-  /* 入口 2：步骤 1「开始解析」按钮（静态演示版）直接走在线分析 */
-  window.__oaAnalyzeFiles = function(files, hint){
+  function buildOnlineRun(docs, rawGaps){
+    var ts=new Date().toISOString();
+    var gaps=[]; var evidence=[]; var en=0;
+    rawGaps.forEach(function(g,gi){
+      var gid='OG'+(gi+1);
+      var eids=[];
+      (g.quotes||[]).forEach(function(q){
+        en++; eids.push('OE'+en);
+        evidence.push({id:'OE'+en, claim_type:'gap', claim_id:gid, doc_id:(docs[q.doc_idx-1]||{}).id,
+          page:1, section:'', char_offset:null, quote:q.quote||'', match_status:'unverified',
+          stance:'support', confidence:g.confidence||'中', ai_declaration:null, derived_from:null});
+      });
+      gaps.push({id:gid, run_id:'online-'+ts, type:g.type||'context', title:g.title||'',
+        argument:g.argument||'', confidence:g.confidence||'中',
+        evidence_strength:(g.confidence==='高')?'高':'中', evidence_ids:eids,
+        source_doc_ids:(g.evidence_ids||[]).map(function(n){ return docs[n-1]?docs[n-1].id:null; }).filter(Boolean),
+        source_count:(g.evidence_ids||[]).filter(function(n){ return docs[n-1]; }).length,
+        status:'keep', recommended:gi<3, merged_from:null, answerability_check:null,
+        suggested_direction:g.suggested_direction||'', created_at:ts, ai_declaration:null,
+        evidence_insufficient:false, unanswered_evidence:[]});
+    });
+    return {version:1, demo:false, zero_gap:false,
+      run:{mode:'online', model:'deepseek-chat', stage:'done', stage_status:'done', updated_at:ts},
+      documents:docs, summaries:[], clusters:[], top_n_doc_ids:[], gaps:gaps, topics:[], designs:[],
+      evidence:evidence,
+      selections:{gap_ids:[], topic_ids:[], design_ids:[]},
+      result_items:gaps.map(function(g,i){ return {id:'ri_'+(i+1), item_type:'gap', item_id:g.id, status:'keep'}; }),
+      declarations:null};
+  }
+  window.__oaAnalyzeFiles = function(files, hintText){
     if(!needKey()) return;
-    analyzeFiles(files||[], hint||'', '上传 PDF '+(files||[]).length+' 篇（步骤 1 入口）');
+    analyzeFiles(files||[], hintText||'');
   };
-  /* 入口 1：顶部横幅按钮 */
+  /* 顶部横幅按钮：内置示例 → loadDemo；上传 → 在线分析 */
   window.openOnlineAnalysis = function(){
     if(!needKey()) return;
-    var body = '<p style="margin:0 0 10px">用 <b>DeepSeek</b> 做一次真实缺口分析（<b>在线简化版</b>：非完整 6 步管线，仅供演示）。</p>'
-      +'<label class="small muted">分析对象</label>'
+    var body = '<p style="margin:0 0 10px">两种方式：<b>内置示例</b>直接载入 5 篇预生成演示；<b>上传 PDF</b>在浏览器内解析并调用 DeepSeek 生成缺口，'
+      +'随后可在向导中继续生成选题与研究设计（在线简化版，非完整 6 步管线）。</p>'
       +'<div style="margin:4px 0 10px">'
-      +'<label style="margin-right:14px"><input type="radio" name="oaMode" value="builtin" checked> 内置 5 篇示例文献</label>'
-      +'<label><input type="radio" name="oaMode" value="upload"> 上传我的 PDF（≤5 篇，每篇 ≤10MB）</label>'
+      +'<label style="margin-right:14px"><input type="radio" name="oaMode" value="builtin" checked> 内置 5 篇示例（预生成）</label>'
+      +'<label><input type="radio" name="oaMode" value="upload"> 上传我的 PDF（≤20 篇，每篇 ≤10MB）</label>'
       +'</div>'
       +'<input class="input" id="oaFiles" type="file" accept="application/pdf,.pdf" multiple style="display:none;width:100%;margin:0 0 10px">'
       +'<label class="small muted" for="oaHint">领域提示（可选）</label>'
       +'<input class="input" id="oaHint" maxlength="80" placeholder="如：AI 与就业 / 数字经济" style="width:100%;margin:4px 0 10px">'
-      +'<p class="tiny muted" style="margin:0" id="oaNote">预计费用约 ¥0.02（内置 5 篇摘要 ≈ 1.5K tokens）。'
-      +'上传模式在浏览器内解析 PDF 文本后发送（约 ¥0.1–0.5/次，取决于文本量），PDF 与文本不经过任何第三方服务器，只发给 DeepSeek 做分析。'
-      +'Key 只保存在你自己的浏览器。</p>';
+      +'<p class="tiny muted" style="margin:0" id="oaNote">上传模式费用约 ¥0.5–2/次（解析+缺口+选题+设计共 3 次调用，按文本量计费）。'
+      +'PDF 与文本不经过任何第三方服务器，只发给 DeepSeek；Key 只保存在你自己的浏览器。</p>';
     openModal('在线分析（真实模型）', body,
       '<button class="btn" data-action="modal-close">取消</button>'
-      +'<button class="btn primary" id="oaRunBtn">开始分析</button>');
+      +'<button class="btn primary" id="oaRunBtn">开始</button>');
     var modes=document.getElementsByName('oaMode');
     for(var i=0;i<modes.length;i++){ modes[i].onchange=onModeChange; }
     var b=document.getElementById('oaRunBtn');
@@ -587,32 +651,28 @@ var __STATIC_DEMO__ = {"version": "0.2", "demo": true, "zero_gap": false, "run":
     if(!m) return;
     if(m.value==='upload'){
       f.style.display='block';
-      n.innerHTML='上传模式：PDF 在<b>你的浏览器内</b>解析（pdf.js，不经过任何服务器），提取文本后只发送给 DeepSeek 做分析。'
-        +'预计费用约 ¥0.1–0.5/次（按文本量计费）；扫描版 PDF 可能提取不到文本。Key 只保存在你自己的浏览器。';
+      n.innerHTML='上传模式：PDF 在<b>你的浏览器内</b>解析（pdf.js，不经过任何服务器），提取文本后只发送给 DeepSeek。'
+        +'缺口生成约 ¥0.1–0.5，随后向导中的选题、研究设计各再调用一次模型（合计约 ¥0.5–2/轮）。'
+        +'扫描版 PDF 可能提取不到文本。Key 只保存在你自己的浏览器。';
     } else {
       f.style.display='none';
-      n.innerHTML='预计费用约 ¥0.02（内置 5 篇摘要 ≈ 1.5K tokens）。仅发送示例文献信息，不发送任何个人数据；Key 只保存在你自己的浏览器。';
+      n.innerHTML='内置 5 篇示例为预生成结果，载入后即可体验完整 6 步流程，不产生任何费用。';
     }
   }
   function runOA(){
     var m=document.querySelector('input[name="oaMode"]:checked');
     var mode=(m&&m.value)||'builtin';
-    var hint=(document.getElementById('oaHint')||{}).value||'';
+    var hintText=(document.getElementById('oaHint')||{}).value||'';
     if(mode==='upload'){
       var inp=document.getElementById('oaFiles');
       var files=(inp&&inp.files)?Array.prototype.slice.call(inp.files):[];
       var bad=validateFiles(files);
       if(bad){ if(typeof toast==='function') toast(bad,'warn'); return; }
-      var btn=document.getElementById('oaRunBtn');
-      if(btn){ btn.disabled=true; btn.textContent='浏览器内解析 PDF…'; }
-      analyzeFiles(files, hint, '上传 PDF '+files.length+' 篇');
+      analyzeFiles(files, hintText);
       return;
     }
-    var b2=document.getElementById('oaRunBtn');
-    if(b2){ b2.disabled=true; b2.textContent='分析中…（约 10–20 秒）'; }
-    callLLM(builtinDigest(), hint).then(function(parsed){
-      renderOA(parsed.gaps, hint, '内置 5 篇示例文献');
-    }).catch(renderOAFail);
+    if(typeof loadDemo==='function') loadDemo();
+    else { if(typeof toast==='function') toast('演示数据入口不可用，请刷新页面','warn'); }
   }
 })();
 </script>
@@ -2025,6 +2085,20 @@ function generateTopics(){
   if(state.busy) return;
   var ids=Array.from(state.selectedGaps);
   if(!ids.length) return showError({code:'E18',message:'请至少选择 1 条缺口。',recovery:'请选择缺口或使用全部采用推荐。'});
+  if(state.demo && state.run && state.run.run && state.run.run.mode==='online'){
+    state.busy=true; openBusy('在线生成选题（调用 DeepSeek）…');
+    var selGaps=gaps().filter(function(g){return ids.indexOf(g.id)>=0;});
+    window.__oaGenTopics(ids, selGaps).then(function(list){
+      state.run.topics=(state.run.topics||[]).concat(list);
+      state.selectedTopics=new Set(list.map(function(t){return t.id;}));
+      state.selectedDesigns=new Set();
+      state.staleTopics=false; state.staleDesigns=true;
+      state.step=4; state.maxStep=Math.max(state.maxStep,4); state.view='step4';
+      state.busy=false; closeModal(); render();
+      toast('在线生成 '+list.length+' 条选题','ok');
+    }).catch(function(err){ state.busy=false; closeModal(); showError(err); });
+    return;
+  }
   if(state.demo){
     var keep=topics().filter(function(t){return ids.indexOf(t.gap_id)>=0;});
     if(!keep.length) return toast('演示数据未包含所选缺口的选题；请查看已预生成的缺口或退出演示','warn');
@@ -2050,6 +2124,19 @@ function generateDesigns(){
   if(state.busy) return;
   var ids=Array.from(state.selectedTopics);
   if(!ids.length) return showError({code:'E18',message:'请至少选择 1 条选题。',recovery:'请选择选题或使用全部采用推荐。'});
+  if(state.demo && state.run && state.run.run && state.run.run.mode==='online'){
+    state.busy=true; openBusy('在线生成研究设计（调用 DeepSeek）…');
+    var selTopics=topics().filter(function(t){return ids.indexOf(t.id)>=0;});
+    window.__oaGenDesigns(ids, selTopics).then(function(list){
+      state.run.designs=(state.run.designs||[]).concat(list);
+      state.selectedDesigns=new Set(list.map(function(d){return d.id;}));
+      state.staleDesigns=false;
+      state.step=5; state.maxStep=Math.max(state.maxStep,5); state.view='step5';
+      state.busy=false; closeModal(); render();
+      toast('在线生成 '+list.length+' 份研究设计','ok');
+    }).catch(function(err){ state.busy=false; closeModal(); showError(err); });
+    return;
+  }
   if(state.demo){
     var keep=designs().filter(function(d){return ids.indexOf(d.topic_id)>=0;});
     if(!keep.length) return toast('演示数据未包含所选选题的研究设计','warn');
@@ -2075,6 +2162,24 @@ function quickPath(){
   var rec=gaps().filter(function(g){return g.recommended;});
   if(!rec.length) return showError({code:'E18',message:'没有推荐缺口可快速采用。',recovery:'请手动勾选至少 1 条缺口，或补充文献。'});
   state.selectedGaps=new Set(rec.map(function(g){return g.id;}));
+  if(state.demo && state.run && state.run.run && state.run.run.mode==='online'){
+    state.busy=true; openBusy('在线生成选题与研究设计（调用 DeepSeek）…');
+    var qgids=rec.map(function(g){return g.id;});
+    window.__oaGenTopics(qgids, rec).then(function(tlist){
+      state.run.topics=(state.run.topics||[]).concat(tlist);
+      var qtids=tlist.map(function(t){return t.id;});
+      return window.__oaGenDesigns(qtids, tlist);
+    }).then(function(dlist){
+      state.run.designs=(state.run.designs||[]).concat(dlist);
+      state.selectedTopics=new Set((state.run.topics||[]).map(function(t){return t.id;}));
+      state.selectedDesigns=new Set(dlist.map(function(d){return d.id;}));
+      state.staleTopics=false; state.staleDesigns=false;
+      state.step=6; state.maxStep=6; state.view='step6'; state.wbSelected=(selectedGapList()[0]||{}).id||'';
+      state.busy=false; closeModal(); render();
+      toast('快速路径（在线）完成：已进入工作台，请预览后导出','ok');
+    }).catch(function(err){ state.busy=false; closeModal(); showError(err); });
+    return;
+  }
   if(state.demo){
     var gids=rec.map(function(g){return g.id;});
     state.selectedTopics=new Set(topics().filter(function(t){return gids.indexOf(t.gap_id)>=0;}).map(function(t){return t.id;}));
@@ -2309,7 +2414,7 @@ function buildReportBody(scope){
   parts.push('<h1>GapMinner 研究缺口挖掘报告</h1>');
   parts.push('<div class="rpt-meta">生成时间：'+esc(dateLabel())+' ｜ 模式：'+(state.demo?'演示数据（预生成）':'真实分析')+' ｜ 模型：'+esc(runObj().model||state.settings.model||'deepseek-chat')+' ｜ 文献：'+docs.length+' 篇</div>');
   parts.push('<div class="rpt-note"><b>'+esc(AI_DECLARATION)+'</b><br>'+esc(decl.relative||relativeText())+'</div>');
-  if(state.demo) parts.push('<div class="rpt-note"><b>本报告使用内置演示数据，不代表对用户文献的真实分析结果。</b></div>');
+  if(state.demo) parts.push('<div class="rpt-note"><b>'+(state.run&&state.run.run&&state.run.run.mode==='online'?'本报告由在线简化版生成（静态演示环境），不代表完整 6 步管线结果；完整分析请本地运行。':'本报告使用内置演示数据，不代表对用户文献的真实分析结果。')+'</b></div>');
   parts.push('<h2>摘要</h2>');
   parts.push('<p>本报告基于 '+docs.length+' 篇文献，纳入 '+sel.gaps.length+' 条缺口、'+sel.topics.length+' 条选题、'+sel.designs.length+' 份研究设计；覆盖 '+TYPES.filter(function(t){return counts[t.id]>0;}).length+'/6 类缺口。</p>');
   if(!sel.gaps.length) parts.push('<p>'+esc(ZERO_GAP_TEXT)+'</p>');
@@ -2593,7 +2698,20 @@ function loadStatus(){
   });
 }
 loadStatus();
-window.openModal=openModal;window.toast=toast;window.openSettings=openSettings;
+window.openModal=openModal;window.toast=toast;window.openSettings=openSettings;window.loadDemo=loadDemo;
+window.__applyOnline=function(docs, run){
+  applyRun(run, true);
+  state.mode='real'; state.demo=true;
+  state.step=2; state.maxStep=2; state.view='step2';
+  state.files.forEach(function(f){ if(f.file) f.status='uploaded'; });
+  state.uploadStatus='';
+  state.parseInfo={warnings:['在线简化版：文献为浏览器内解析，未做本地完整校验'],
+    summary:{total:docs.length,parsed:docs.length,partial:0,scanned:0,encrypted:0,failed:0,duplicates:0,included:docs.length,usable:docs.length,failure_ratio:0},
+    estimate:{cny:0,minutes:0}};
+  state.error=null; state.docsChanged=true;
+  render();
+  toast('在线解析完成：'+docs.length+' 篇文献，'+((run.gaps||[]).length)+' 条候选缺口；确认文献集后继续','ok');
+};
 })();
 </script>
 </body>
